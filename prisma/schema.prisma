@@ -79,6 +79,7 @@ model User {
   accounts           Account[]
   sessions           Session[]
   enrollments        Enrollment[]
+  certificates       Certificate[]
   submissions        Submission[]
   feedback           FeedbackResponse[]
   submissionFeedback SubmissionFeedback[]
@@ -266,6 +267,7 @@ model Cohort {
 
   modules      Module[]
   enrollments  Enrollment[]
+  certificates Certificate[]
   liveSessions LiveSession[]
 
   createdAt DateTime @default(now())
@@ -287,6 +289,21 @@ model Enrollment {
   cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
 
   @@unique([userId, cohortId])
+}
+
+model Certificate {
+  id            String   @id @default(uuid())
+  userId        String
+  cohortId      String
+  recipientName String
+  courseTitle   String
+  issuedAt      DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cohortId])
+  @@index([cohortId])
 }
 
 model Module {
