@@ -5,6 +5,7 @@ import { CourseCard } from "@/components/cards/CourseCard";
 import { SubmissionStatusBadge } from "@/components/SubmissionStatusBadge";
 import type { MiniCourse } from "@/content/courses";
 import type { NextStep } from "@/lib/next-step";
+import { formatCertificateDate } from "@/lib/certificates";
 
 /**
  * Presentational pieces of the participant workspace overview and program
@@ -275,6 +276,7 @@ export function JournalTeaser({ href, title, dek }: { href: string; title: strin
 
 export type OverviewData = {
   courses: CourseAccess[];
+  certificates?: { id: string; courseTitle: string; issuedAt: Date }[];
   nextStep: NextStep | null;
   needsName: boolean;
   nextSession: { label: string; when: string; link: string } | null;
@@ -315,6 +317,27 @@ export function WorkspaceOverview({ data }: { data: OverviewData }) {
       )}
 
       {data.nextSession && <LiveSessionCard {...data.nextSession} />}
+
+      {!!data.certificates?.length && (
+        <section>
+          <SectionTitle>Сертификаты</SectionTitle>
+          <ul className="flex flex-col gap-3">
+            {data.certificates.map((certificate) => (
+              <li key={certificate.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-hairline bg-white p-5">
+                <div>
+                  <p className="font-semibold">{certificate.courseTitle}</p>
+                  <time dateTime={certificate.issuedAt.toISOString()} className="text-sm text-graphite-muted">
+                    {formatCertificateDate(certificate.issuedAt)}
+                  </time>
+                </div>
+                <a href={`/api/certificates/${certificate.id}`} download className="kg-link inline-flex min-h-11 items-center text-sm font-semibold">
+                  Скачать PDF
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <MiniCoursesSection courses={data.miniCourses} />
 

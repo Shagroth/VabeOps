@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
+import { IssueCertificateForm } from "@/components/admin/IssueCertificateForm";
+import { CERTIFICATE_MODULE_NUMBERS, countAcceptedCertificateModules, formatCertificateDate } from "@/lib/certificates";
 import {
   createCohort,
   createLiveSession,
@@ -25,9 +27,13 @@ export default async function AdminPage() {
     include: {
       modules: {
         orderBy: { weekNumber: "asc" },
-        include: { _count: { select: { submissions: true } } },
+        include: {
+          _count: { select: { submissions: true } },
+          submissions: { where: { status: "ACCEPTED", module: { cohort: { course: "ENGINEERS" } } }, select: { userId: true } },
+        },
       },
       liveSessions: { orderBy: { scheduledAt: "asc" } },
+      certificates: { select: { id: true, userId: true, recipientName: true, issuedAt: true } },
       enrollments: {
         include: { user: { select: { id: true, email: true, name: true, role: true } } },
         orderBy: { user: { email: "asc" } },
@@ -110,32 +116,50 @@ export default async function AdminPage() {
           <div className="rounded-lg border border-black/10 p-4">
             <h3 className="mb-2 text-sm font-semibold">Участники</h3>
             <ul className="mb-3 flex flex-col gap-1 text-sm">
-              {cohort.enrollments.map((e) => (
-                <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 py-1.5">
-                  <span>
-                    <span className="font-medium">{e.user.name || "без имени"}</span>{" "}
-                    <span className="text-black/50">{e.user.email}</span>{" "}
-                    <span className="rounded bg-black/5 px-1.5 py-0.5 text-xs">{LEVEL_LABEL[e.level]}</span>
-                    {e.user.role !== "STUDENT" && (
-                      <span className="ml-1 rounded bg-black/10 px-1.5 py-0.5 text-xs">{e.user.role}</span>
-                    )}
-                  </span>
-                  <span className="flex gap-2">
-                    {(e.user.role === "STUDENT" || e.user.role === "MENTOR") && e.user.id !== session.user.id && (
-                      <form action={setUserRole.bind(null, e.user.id, e.user.role === "MENTOR" ? "STUDENT" : "MENTOR")}>
-                        <button type="submit" className="rounded border border-black/15 px-2 py-0.5 text-xs">
-                          {e.user.role === "MENTOR" ? "снять ментора" : "сделать ментором"}
+              {cohort.enrollments.map((e) => {
+                const certificate = cohort.certificates.find((item) => item.userId === e.userId);
+                const total = CERTIFICATE_MODULE_NUMBERS.length;
+                const accepted = cohort.course === "ENGINEERS" ? countAcceptedCertificateModules(cohort.modules, e.userId) : 0;
+                return (
+                  <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 py-1.5">
+                    <span>
+                      <span className="font-medium">{e.user.name || "без имени"}</span>{" "}
+                      <span className="text-black/50">{e.user.email}</span>{" "}
+                      <span className="rounded bg-black/5 px-1.5 py-0.5 text-xs">{LEVEL_LABEL[e.level]}</span>
+                      {e.user.role !== "STUDENT" && (
+                        <span className="ml-1 rounded bg-black/10 px-1.5 py-0.5 text-xs">{e.user.role}</span>
+                      )}
+                    </span>
+                    <span className="flex gap-2">
+                      {(e.user.role === "STUDENT" || e.user.role === "MENTOR") && e.user.id !== session.user.id && (
+                        <form action={setUserRole.bind(null, e.user.id, e.user.role === "MENTOR" ? "STUDENT" : "MENTOR")}>
+                          <button type="submit" className="rounded border border-black/15 px-2 py-0.5 text-xs">
+                            {e.user.role === "MENTOR" ? "снять ментора" : "сделать ментором"}
+                          </button>
+                        </form>
+                      )}
+                      <form action={removeEnrollment.bind(null, e.id)}>
+                        <button type="submit" className="rounded border border-black/15 px-2 py-0.5 text-xs text-black/60">
+                          отчислить
                         </button>
                       </form>
+                    </span>
+                    {cohort.course === "ENGINEERS" && (
+                      <div className="w-full text-xs">
+                        {certificate ? (
+                          <Link href={`/verify/${certificate.id}`} className="underline">
+                            Сертификат выдан {formatCertificateDate(certificate.issuedAt)} · {certificate.recipientName}
+                          </Link>
+                        ) : accepted === total ? (
+                          <IssueCertificateForm enrollmentId={e.id} name={e.user.name ?? ""} />
+                        ) : (
+                          <p className="text-graphite-muted">Для сертификата принято {accepted} из {total} работ</p>
+                        )}
+                      </div>
                     )}
-                    <form action={removeEnrollment.bind(null, e.id)}>
-                      <button type="submit" className="rounded border border-black/15 px-2 py-0.5 text-xs text-black/60">
-                        отчислить
-                      </button>
-                    </form>
-                  </span>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
               {cohort.enrollments.length === 0 && <li className="text-black/50">Пока никого.</li>}
             </ul>
             <form action={enrollParticipant} className="flex flex-wrap gap-2 text-sm">

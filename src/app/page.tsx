@@ -41,7 +41,7 @@ export default async function Home() {
   });
 
   const moduleIds = enrollments.flatMap((e) => e.cohort.modules.map((m) => m.id));
-  const [submissions, me] = await Promise.all([
+  const [submissions, me, certificates] = await Promise.all([
     moduleIds.length > 0
       ? prisma.submission.findMany({
           where: { userId, moduleId: { in: moduleIds } },
@@ -49,6 +49,11 @@ export default async function Home() {
         })
       : [],
     prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+    prisma.certificate.findMany({
+      where: { userId },
+      select: { id: true, courseTitle: true, issuedAt: true },
+      orderBy: { issuedAt: "desc" },
+    }),
   ]);
   const statusByModule = new Map(submissions.map((s) => [s.moduleId, s.status]));
 
@@ -89,6 +94,7 @@ export default async function Home() {
       <WorkspaceOverview
         data={{
           courses,
+          certificates,
           nextStep,
           needsName: !me?.name,
           nextSession: upcoming
