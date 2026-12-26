@@ -1,3 +1,6 @@
+import {ReviewAccess} from "@/components/admin/ReviewAccess";
+import { PasskeyButton } from "@/components/admin/PasskeyButton";
+import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +23,8 @@ const LEVEL_LABEL: Record<string, string> = { NOVICE: "новичок", STRONG: 
 export default async function AdminPage() {
   const session = await requireAdmin();
 
+  const key=await prisma.reviewKey.findUnique({where:{userId:session.user.id},select:{createdAt:true}});
+  const keys=await prisma.adminPasskey.findMany({where:{userId:session.user.id},select:{id:true,createdAt:true}});
   const pendingApplications = await prisma.application.count({ where: { status: "PENDING" } });
 
   const cohorts = await prisma.cohort.findMany({
@@ -29,7 +34,7 @@ export default async function AdminPage() {
         orderBy: { weekNumber: "asc" },
         include: {
           _count: { select: { submissions: true } },
-          submissions: { where: { status: "ACCEPTED", module: { cohort: { course: "ENGINEERS" } } }, select: { userId: true } },
+          submissions: { where: { status: "ACCEPTED" }, select: { userId: true } },
         },
       },
       liveSessions: { orderBy: { scheduledAt: "asc" } },
@@ -45,7 +50,7 @@ export default async function AdminPage() {
     <WorkspaceShell active="admin" email={session.user.email ?? ""} canAccessStudio canReviewSubmissions>
     <div className="mx-auto flex max-w-[860px] flex-col gap-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Admin</h1>
+        <h1 className="text-2xl font-semibold">Управление</h1>
         <Link href="/admin/analytics" className="ml-auto mr-4 text-sm underline">
           Воронка
         </Link>
@@ -54,6 +59,19 @@ export default async function AdminPage() {
         </Link>
       </div>
 
+      <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="text-lg font-bold">Быстрый вход</h2>
+        <p className="text-sm text-slate-600">После привязки открой kitegrip.com/admin и подтверди вход на устройстве. Почта останется доступна.</p>
+        <PasskeyButton register/>
+        {keys.map(k=><form className="flex flex-wrap justify-between text-sm" key={k.id} action={async()=>{
+          "use server";
+          const current=await requireAdmin();
+          await prisma.adminPasskey.deleteMany({where:{id:k.id,userId:current.user.id}});
+          revalidatePath("/admin");
+        }}>Ключ от {k.createdAt.toLocaleString("ru-RU")}<button className="text-danger">Отвязать</button></form>)}
+      </section>
+
+      <ReviewAccess active={!!key}/>
       {cohorts.map((cohort) => (
         <section key={cohort.id} className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between">
@@ -119,7 +137,7 @@ export default async function AdminPage() {
               {cohort.enrollments.map((e) => {
                 const certificate = cohort.certificates.find((item) => item.userId === e.userId);
                 const total = CERTIFICATE_MODULE_NUMBERS.length;
-                const accepted = cohort.course === "ENGINEERS" ? countAcceptedCertificateModules(cohort.modules, e.userId) : 0;
+                const accepted = countAcceptedCertificateModules(cohort.modules, e.userId);
                 return (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 py-1.5">
                     <span>
@@ -144,8 +162,7 @@ export default async function AdminPage() {
                         </button>
                       </form>
                     </span>
-                    {cohort.course === "ENGINEERS" && (
-                      <div className="w-full text-xs">
+                    <div className="w-full text-xs">
                         {certificate ? (
                           <Link href={`/verify/${certificate.id}`} className="underline">
                             Сертификат выдан {formatCertificateDate(certificate.issuedAt)} · {certificate.recipientName}
@@ -155,8 +172,7 @@ export default async function AdminPage() {
                         ) : (
                           <p className="text-graphite-muted">Для сертификата принято {accepted} из {total} работ</p>
                         )}
-                      </div>
-                    )}
+                    </div>
                   </li>
                 );
               })}

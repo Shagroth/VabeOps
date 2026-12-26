@@ -68,6 +68,7 @@ export default async function ReviewQueuePage() {
                     <span className="text-xs text-graphite-muted">
                       Сдано {s.createdAt.toLocaleString("ru-RU")}
                     </span>
+                    <span className="text-xs text-slate-500">{s.agentReviewAllowed?"Доступно агенту":"Проверка наставником"}</span>
                     <SubmissionStatusBadge status={s.status} />
                   </div>
                 </div>
@@ -91,7 +92,7 @@ export default async function ReviewQueuePage() {
                   <div className="mb-3 flex flex-col gap-1 rounded bg-black/5 p-2 text-xs">
                     {s.feedback.map((f) => (
                       <p key={f.id}>
-                        <span className="text-graphite-muted">{f.author.email}: </span>
+                        <span className="text-graphite-muted">{f.agentVersionId?"ИИ-разбор":f.author.email}: </span>
                         {f.content}
                       </p>
                     ))}

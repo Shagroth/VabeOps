@@ -5,7 +5,7 @@ import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 
 export const metadata: Metadata = {
-  title: "Заявка на пилот",
+  title: "Заявка на курс",
   description: "Заявка на поток KiteGrip: курс для разработчиков или First Flight для новичков. Каждую заявку читаем вручную.",
 };
 
@@ -17,9 +17,9 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
       <Header />
       <main id="main-content" className="mx-auto w-full max-w-[640px] flex-1 px-5 py-16 sm:px-8">
         <span className="font-mono text-sm uppercase tracking-[0.1em] text-graphite-muted">{COURSE_LIST[defaultCourse].title}</span>
-        <h1 className="mt-4 text-[clamp(40px,6vw,60px)] font-extrabold leading-none tracking-[-0.035em]">Возьмись за нить.</h1>
+        <h1 className="mt-4 text-[clamp(40px,6vw,60px)] font-extrabold leading-none tracking-[-0.035em]">Заявка на обучение</h1>
         <p className="mb-10 mt-5 text-[19px] leading-[1.6] text-graphite-soft">
-          Каждую заявку читаем вручную, автоматически никого не зачисляем. Курс можно поменять прямо в форме.
+          Выбери курс и расскажи, чему хочешь научиться. После зачисления пришлём ссылку на твой кабинет.
         </p>
         <ApplyForm defaultCourse={defaultCourse} />
       </main>

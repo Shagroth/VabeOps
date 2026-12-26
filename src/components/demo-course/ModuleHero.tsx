@@ -43,7 +43,7 @@ export function ModuleHero({
 }: ModuleHeroProps) {
   const prev = prevHref !== undefined ? prevHref : number > 1 ? `/demo-course/${number - 1}` : null;
   const next = nextHref !== undefined ? nextHref : number < 5 ? `/demo-course/${number + 1}` : null;
-  const accessTag = mode === "public" ? "без регистрации" : mode === "locked" ? "для участников пилота" : "твоя неделя";
+  const accessTag = mode === "public" ? "без регистрации" : mode === "locked" ? "для участников курса" : "твоя неделя";
   const pill = "kg-btn inline-flex min-h-11 items-center rounded-full border-[1.5px] border-graphite px-4 font-mono text-[13px] hover:bg-ink hover:text-ink-foreground";
   const facts = [`${formatMinutes(guidedMinutes)} в интерфейсе`, `${formatMinutes(practiceMinutes)} практика`, accessTag];
   return (
@@ -85,7 +85,7 @@ export function ModuleHero({
             <span className="font-mono text-sm uppercase tracking-[0.1em] text-sky-deep">Унесёшь с собой</span>
             <p className="mt-4 max-w-[18em] pr-12 text-[23px] font-bold leading-tight tracking-[-0.015em]">{result}.</p>
             <p className="mt-4 max-w-[30em] text-[15px] leading-relaxed text-graphite-soft">
-              {mode === "locked" ? "Модуль открывается участникам пилота в рабочем пространстве." : "Скопируй в задачу, скачай как Markdown и проверь на живой работе."}
+              {mode === "locked" ? "Модуль открывается после зачисления в личном кабинете." : "Скопируй в задачу, скачай как Markdown и проверь на живой работе."}
             </p>
             {SHOW_AUTHORS && (
             <div className="mt-7 flex items-center gap-3.5 border-t border-[#c9d6f4] pt-6">
@@ -96,7 +96,7 @@ export function ModuleHero({
               </div>
             </div>
             )}
-            <p className="mt-5 text-[13px] leading-relaxed text-graphite-muted">Учебные кейсы вымышлены, инженерные проблемы — до обидного настоящие. Время уточним после пилота.</p>
+            <p className="mt-5 text-[13px] leading-relaxed text-graphite-muted">Учебные кейсы вымышлены, инженерные проблемы — до обидного настоящие. Время указано ориентировочно.</p>
           </aside>
         </div>
       </div>

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { KiteGripMark } from "@/components/brand/KiteGripMark";
+
 import { CourseCard } from "@/components/cards/CourseCard";
 import { SubmissionStatusBadge } from "@/components/SubmissionStatusBadge";
 import type { MiniCourse } from "@/content/courses";
 import type { NextStep } from "@/lib/next-step";
-import { formatCertificateDate } from "@/lib/certificates";
+import { StudyBoard } from "./StudyBoard";
 
 /**
  * Presentational pieces of the participant workspace overview and program
@@ -20,6 +20,13 @@ export type WeekRow = {
   isOpen: boolean;
   /** Submission status of the current participant, if they have submitted. */
   status?: string | null;
+  steps?: number;
+  position?: number;
+  task?: string;
+  feedback?: string;
+  feedbackDate?: string;
+  score?: string;
+  agent?: boolean;
 };
 
 export type CourseAccess = {
@@ -28,6 +35,8 @@ export type CourseAccess = {
   courseTitle: string;
   cohortName: string;
   weeks: WeekRow[];
+  accepted?: number;
+  session?: {label:string; when:string; link:string} | null;
 };
 
 const LABEL = "font-mono text-[13px] uppercase tracking-[0.08em] text-graphite-muted";
@@ -61,57 +70,6 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
         </Link>
       )}
     </div>
-  );
-}
-
-/** The one thing to do next, as a Sky call to action. */
-export function NextStepCard({ step }: { step: NextStep }) {
-  if (step.kind === "no-open-weeks") {
-    return (
-      <div className="rounded-[28px] border border-hairline bg-white p-7">
-        <span className={LABEL}>Следующий шаг</span>
-        <p className="mt-3 text-[22px] font-bold leading-snug tracking-[-0.015em]">Курс скоро стартует, открытых недель пока нет.</p>
-        <p className="mt-2 text-graphite-soft">Программа ниже уже видна. Как только автор откроет первую неделю, она появится здесь.</p>
-      </div>
-    );
-  }
-
-  if (step.kind === "all-done") {
-    return (
-      <div className="rounded-[28px] bg-sky-tint p-7">
-        <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-sky-deep">Всё сдано</span>
-        <p className="mt-3 text-[22px] font-bold leading-snug tracking-[-0.015em]">Все открытые недели сданы.</p>
-        <p className="mt-2 text-graphite-soft">
-          {step.nextClosedWeek
-            ? `Следующей откроется неделя ${step.nextClosedWeek.weekNumber} · ${step.nextClosedWeek.title}.`
-            : "Это была последняя неделя программы — до встречи на финальном созвоне."}
-        </p>
-      </div>
-    );
-  }
-
-  const revision = step.kind === "revision";
-  return (
-    <Link
-      href={`/modules/${step.week.id}${revision ? "#submission" : ""}`}
-      className="kg-btn kg-card relative block overflow-hidden rounded-[28px] bg-signal p-7 text-white sm:p-9"
-    >
-      <KiteGripMark variant="favicon" tone="sky" className="kg-card-kite pointer-events-none absolute -bottom-10 right-4 h-44 w-auto opacity-15" />
-      <span className="relative font-mono text-[13px] uppercase tracking-[0.08em] text-sky-soft">
-        {revision ? "Следующий шаг · доработка" : "Следующий шаг"}
-      </span>
-      <p className="relative mt-3 max-w-[20em] text-[clamp(24px,3vw,34px)] font-extrabold leading-[1.05] tracking-[-0.03em]">
-        Неделя {step.week.weekNumber} · {step.week.title}
-      </p>
-      <p className="relative mt-3 max-w-[34em] text-[#e8eeff]">
-        {revision
-          ? "Автор прокомментировал твою сдачу. Посмотри и пришли новую версию, когда будет время."
-          : "Неделя открыта: урок, лаборатория и домашняя работа. Продолжай в своём темпе."}
-      </p>
-      <span className="relative mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-ink">
-        {revision ? "Открыть сдачу" : "Продолжить"} <Arrow />
-      </span>
-    </Link>
   );
 }
 
@@ -196,16 +154,15 @@ export function NoCohortCard({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="grid gap-8 rounded-[28px] bg-sky-tint p-7 sm:p-9 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
       <div>
-        <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-sky-deep">KiteGrip for Engineers · пилот</span>
-        <h2 className="mt-3 text-[clamp(26px,3vw,36px)] font-extrabold leading-[1.05] tracking-[-0.03em]">В поток пилота тебя пока не добавили</h2>
+        <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-sky-deep">KiteGrip</span>
+        <h2 className="mt-3 text-[clamp(26px,3vw,36px)] font-extrabold leading-[1.05] tracking-[-0.03em]">Выбери курс, с которого начнёшь</h2>
         <p className="mt-4 max-w-[36em] leading-relaxed text-graphite-soft">
-          Аккаунт подтверждён. Скорее всего, зачисление ещё идёт: автор добавляет участников вручную, когда прочитает
-          заявку. А пока открыты первые два модуля курса и бесплатные мини-курсы.
+          Первые два модуля доступны без заявки. После зачисления здесь появятся уроки, доска заданий и разборы работ.
         </p>
       </div>
       <div className="flex flex-col gap-3">
-        <Link href="/demo-course/1" className={`${PILL} bg-signal text-signal-ink hover:bg-sky-deep`}>
-          Пройти модуль 1 <Arrow />
+        <Link href="/apply" className={`${PILL} bg-signal text-signal-ink hover:bg-sky-deep`}>
+          Подать заявку <Arrow />
         </Link>
         <Link href="/demo-course" className={`${PILL} border-[1.5px] border-graphite hover:bg-ink hover:text-ink-foreground`}>
           Вся программа курса
@@ -215,7 +172,7 @@ export function NoCohortCard({ isAdmin }: { isAdmin: boolean }) {
         </Link>
         {isAdmin && (
           <Link href="/admin" className={`${PILL} bg-ink text-ink-foreground hover:bg-signal`}>
-            Управлять пилотом
+            Управлять школой
           </Link>
         )}
       </div>
@@ -276,7 +233,11 @@ export function JournalTeaser({ href, title, dek }: { href: string; title: strin
 
 export type OverviewData = {
   courses: CourseAccess[];
-  certificates?: { id: string; courseTitle: string; issuedAt: Date }[];
+  view?: "overview" | "feedback" | "certificates";
+  name?: string;
+  pending?: string[];
+  initialId?: string;
+  certificates?: { id: string; cohortId?: string; courseTitle: string; issuedAt: Date }[];
   nextStep: NextStep | null;
   needsName: boolean;
   nextSession: { label: string; when: string; link: string } | null;
@@ -287,77 +248,15 @@ export type OverviewData = {
 
 /** The whole overview page body, for a participant with or without a cohort. */
 export function WorkspaceOverview({ data }: { data: OverviewData }) {
-  const enrolled = data.courses.length > 0;
-  return (
-    <div className="mx-auto flex max-w-[1080px] flex-col gap-12 text-[17px]">
-      <DashboardHeader
-        eyebrow="Личный кабинет"
-        title={enrolled ? "Твои курсы и прогресс" : "Добро пожаловать в KiteGrip"}
-        lead={enrolled ? undefined : "Здесь появятся твои курсы, домашние работы и разборы от автора."}
-      />
-
-      {enrolled && data.needsName && (
-        <NoticeLink href="/stream" title="Представься группе.">
-          Напиши в «Потоке» имя и пару строк о себе, чтобы остальные знали, кто ты. Email они не увидят.
-        </NoticeLink>
-      )}
-
-      {enrolled && data.nextStep && <NextStepCard step={data.nextStep} />}
-      {!enrolled && <NoCohortCard isAdmin={data.isAdmin} />}
-
-      {enrolled && (
-        <section>
-          <SectionTitle>Мои курсы</SectionTitle>
-          <div className="flex flex-col gap-6">
-            {data.courses.map((course) => (
-              <CourseProgramCard key={course.id} course={course} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {data.nextSession && <LiveSessionCard {...data.nextSession} />}
-
-      {!!data.certificates?.length && (
-        <section>
-          <SectionTitle>Сертификаты</SectionTitle>
-          <ul className="flex flex-col gap-3">
-            {data.certificates.map((certificate) => (
-              <li key={certificate.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-hairline bg-white p-5">
-                <div>
-                  <p className="font-semibold">{certificate.courseTitle}</p>
-                  <time dateTime={certificate.issuedAt.toISOString()} className="text-sm text-graphite-muted">
-                    {formatCertificateDate(certificate.issuedAt)}
-                  </time>
-                </div>
-                <a href={`/api/certificates/${certificate.id}`} download className="kg-link inline-flex min-h-11 items-center text-sm font-semibold">
-                  Скачать PDF
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <MiniCoursesSection courses={data.miniCourses} />
-
-      <section className="grid gap-5 lg:grid-cols-2">
-        <JournalTeaser {...data.journal} />
-        <div className="rounded-[24px] border border-hairline bg-white p-6">
-          <span className={LABEL}>{enrolled ? "Поток" : "Мероприятия"}</span>
-          <p className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.015em]">
-            {enrolled ? "Созвоны и обсуждения потока" : "Разборы и открытые обсуждения"}
-          </p>
-          <p className="mt-2 text-[15px] leading-relaxed text-graphite-soft">
-            {enrolled
-              ? "Расписание созвонов, участники группы и общий разговор по текущей неделе."
-              : "Даты ещё уточняются. Анонсы появляются на странице мероприятий."}
-          </p>
-          <Link href={enrolled ? "/stream" : "/events"} className="kg-link mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold">
-            {enrolled ? "Открыть поток" : "Все мероприятия"} <span aria-hidden="true" className="ml-1">→</span>
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+  if (data.courses.length || data.certificates?.length || data.view === "certificates") return <StudyBoard data={data} />;
+  return <div className="mx-auto flex max-w-[1060px] flex-col gap-8">
+    <DashboardHeader eyebrow="Личный кабинет" title="Добро пожаловать в KiteGrip" />
+    {data.pending?.length ? <section className="rounded-2xl border border-blue-100 bg-white p-6">
+      <h2 className="text-xl font-bold">Заявка на рассмотрении</h2>
+      <p className="mt-2">{data.pending.join(" · ")}. Сообщим о доступе по почте.</p>
+    </section> : <NoCohortCard isAdmin={data.isAdmin}/>}
+    {data.isAdmin && <Link className="kg-link" href="/admin">Управление школой →</Link>}
+    <MiniCoursesSection courses={data.miniCourses}/>
+    <JournalTeaser {...data.journal}/>
+  </div>;
 }

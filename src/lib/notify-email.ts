@@ -16,6 +16,7 @@ export type NotifyEmailParams = {
   text: string;
   apiKey?: string;
   from?: string;
+  idempotencyKey?: string;
 };
 
 export type NotifyEmailResult = { ok: true } | { ok: false; errorCode: string };
@@ -54,6 +55,7 @@ export async function sendNotifyEmail(
       headers: {
         Authorization: `Bearer ${params.apiKey}`,
         "Content-Type": "application/json",
+        ...(params.idempotencyKey ? {"Idempotency-Key":params.idempotencyKey} : {}),
       },
       body: JSON.stringify({
         from: params.from,

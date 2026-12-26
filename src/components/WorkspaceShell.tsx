@@ -1,44 +1,39 @@
 import Link from "next/link";
+import {
+  Award,
+  BookOpen,
+  BookOpenCheck,
+  ChevronRight,
+  CircleUserRound,
+  ClipboardCheck,
+  Columns3,
+  Gauge,
+  Layers3,
+  Library,
+  LogOut,
+  Menu,
+  MessagesSquare,
+  NotebookText,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { KiteGripLogo } from "@/components/brand/KiteGripLogo";
-import { KiteGripMark } from "@/components/brand/KiteGripMark";
+import { signOut } from "@/auth";
 
-type NavKey = "overview" | "program" | "stream" | "admin";
-
-const NAV: { key: NavKey; href: string; label: string }[] = [
-  { key: "overview", href: "/", label: "Обзор" },
-  { key: "program", href: "/modules", label: "Программа" },
-  { key: "stream", href: "/stream", label: "Поток" },
+type NavKey = "overview" | "program" | "stream" | "admin" | "certificates" | "feedback";
+type Entry = [string, string, LucideIcon, NavKey?];
+const learn: Entry[] = [
+  ["/", "Моя доска", Columns3, "overview"],
+  ["/modules", "Мои уроки", BookOpen, "program"],
+  ["/?view=feedback", "Разборы работ", MessagesSquare, "feedback"],
+  ["/?view=certificates", "Сертификаты", Award, "certificates"],
+  ["/stream", "Мой поток", Users, "stream"],
 ];
-
-function NavLink({
-  item,
-  active,
-  className,
-}: {
-  item: (typeof NAV)[number];
-  active: boolean;
-  className: string;
-}) {
-  return (
-    <Link
-      href={item.href}
-      className={`${className} ${
-        active
-          ? "bg-ink font-semibold text-ink-foreground"
-          : "text-graphite-muted hover:bg-paper-deep hover:text-graphite"
-      }`}
-    >
-      {item.label}
-    </Link>
-  );
-}
-
-const NAV_LABEL: Record<NavKey, string> = {
-  overview: "Обзор",
-  program: "Программа",
-  stream: "Поток",
-  admin: "Admin",
-};
+const more: Entry[] = [
+  ["/courses", "Мини-курсы", Library],
+  ["/journal", "Журнал", NotebookText],
+  ["/events", "Встречи", BookOpenCheck],
+];
 
 export function WorkspaceShell({
   active,
@@ -50,153 +45,118 @@ export function WorkspaceShell({
 }: {
   active: NavKey;
   email: string;
-  /** Any Studio role (Admin/Editor/Author) — not Mentor, see studio-permissions.ts. */
   canAccessStudio: boolean;
-  /** ADMIN or MENTOR — shows the cross-cohort review queue link. */
   canReviewSubmissions?: boolean;
-  /** e.g. cohort name or "Неделя 2" — shown in the desktop top bar next to the section label */
   breadcrumb?: string;
   children: React.ReactNode;
 }) {
+  const admin = canReviewSubmissions && canAccessStudio;
+  const manage: Entry[] = [];
+  if (admin) manage.push(["/admin", "Управление", Gauge, "admin"], ["/admin/applications", "Заявки", Layers3]);
+  if (canReviewSubmissions) manage.push(["/admin/review", "На проверке", ClipboardCheck]);
+  if (canAccessStudio) manage.push(["/studio", "Студия", NotebookText]);
+  const sections: [string, Entry[]][] = [
+    ["Обучение", learn],
+    ["Библиотека", more],
+    ["Школа", manage],
+  ];
+  const nav = (
+    <>
+      <nav className="flex flex-1 flex-col gap-7" aria-label="Кабинет">
+        {sections.map(
+          ([label, items]) =>
+            items.length > 0 && (
+              <section key={label}>
+                <p className="mb-2 px-3 text-[11px] font-semibold tracking-[.12em] text-slate-500 uppercase">{label}</p>
+                {items.map(([url, title, Icon, key]) => (
+                  <Link
+                    key={url}
+                    href={url}
+                    aria-current={active === key ? "page" : undefined}
+                    className={`mb-1 flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors ${active === key ? "bg-[#eaf0ff] text-[#244cca]" : "text-[#49556c] hover:bg-slate-100"}`}
+                  >
+                    <Icon size={18} strokeWidth={1.8} />
+                    {title}
+                  </Link>
+                ))}
+              </section>
+            ),
+        )}
+      </nav>
+      <div className="mt-6 border-t border-slate-200 pt-4">
+        <div className="flex items-center gap-2">
+          <CircleUserRound size={20} className="shrink-0 text-slate-500" />
+          <span title={email} className="truncate text-sm">
+            {email}
+          </span>
+        </div>
+        <form
+          action={async () => {
+            "use server";
+            await signOut();
+          }}
+        >
+          <button type="submit" className="mt-2 flex items-center gap-2 py-2 text-sm text-slate-600 hover:text-signal">
+            <LogOut size={16} /> Выйти
+          </button>
+        </form>
+      </div>
+    </>
+  );
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-1">
-      <a
-        href="#main-content"
-        className="absolute left-2 top-2 z-50 -translate-y-16 rounded-full bg-signal px-5 py-2.5 text-sm font-semibold text-signal-ink transition-transform duration-150 focus:translate-y-0"
-      >
+    <div className="w-full flex-1 bg-[#f5f7fb] text-[#17233d]">
+      <a className="sr-only focus:not-sr-only" href="#main-content">
         Перейти к содержанию
       </a>
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[240px] flex-shrink-0 flex-col justify-between border-r border-hairline px-4 py-6 lg:flex">
-        <div className="flex flex-col gap-6">
-          <Link href="/" className="flex items-center gap-2 px-2">
+      <div className="mx-auto flex min-h-screen max-w-[1680px]">
+        <aside className="sticky top-0 hidden h-dvh w-[230px] shrink-0 flex-col overflow-y-auto border-r border-[#e3e8f1] bg-white px-4 py-6 lg:flex xl:w-[248px] xl:px-5">
+          <Link href="/" className="mb-10 ml-2">
             <KiteGripLogo size="sm" />
           </Link>
-          <nav className="flex flex-col gap-1">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.key}
-                item={item}
-                active={active === item.key}
-                className="flex min-h-11 items-center rounded-full px-4 text-[15px] transition-colors duration-150"
-              />
-            ))}
-          </nav>
-        </div>
-
-        <div className="flex flex-col gap-1 border-t border-hairline pt-4">
-          {canReviewSubmissions && (
-            <Link
-              href="/admin/review"
-              className="rounded-lg px-3 py-2 text-sm text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite"
-            >
-              На проверке
+          {nav}
+        </aside>
+        <main id="main-content" className="min-w-0 flex-1">
+          <header className="relative z-30 flex min-h-[68px] items-center justify-between gap-3 border-b border-[#e3e8f1] bg-white px-5 sm:px-8 xl:px-12">
+            <Link href="/" className="lg:hidden">
+              <KiteGripLogo size="sm" />
             </Link>
-          )}
-          {canAccessStudio && (
-            <Link
-              href="/studio"
-              className={`rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${
-                active === "admin"
-                  ? "bg-black/5 font-medium text-graphite"
-                  : "text-graphite-muted hover:bg-black/5 hover:text-graphite"
-              }`}
-            >
-              Studio
-            </Link>
-          )}
-          <div className="truncate px-3 py-1 text-xs text-graphite-muted">{email}</div>
-          <form
-            action={async () => {
-              "use server";
-              const { signOut } = await import("@/auth");
-              await signOut();
-            }}
-          >
-            <button
-              type="submit"
-              className="w-full rounded-lg px-3 py-2 text-left text-sm text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite"
-            >
-              Выйти
-            </button>
-          </form>
-        </div>
-      </aside>
-
-      {/* Mobile top nav */}
-      <div className="fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Link href="/" className="flex items-center gap-2">
-          <KiteGripMark variant="compact" label="KiteGrip" className="h-9 w-auto" />
-        </Link>
-        <div className="flex items-center gap-1 text-xs">
-          <nav className="flex gap-1">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.key}
-                item={item}
-                active={active === item.key}
-                className="flex min-h-9 items-center rounded-full px-3 transition-colors duration-150"
-              />
-            ))}
-          </nav>
-          {/* Sign-out, Studio and the review queue live in the desktop sidebar's
-              bottom section; the mobile bar has no room for them inline, so
-              they go behind this disclosure instead of becoming unreachable. */}
-          <details className="relative">
-            <summary className="list-none rounded-md px-2.5 py-1.5 text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite [&::-webkit-details-marker]:hidden">
-              Ещё
-            </summary>
-            <div className="absolute right-0 top-full z-30 mt-1 flex w-48 flex-col gap-1 rounded-lg border border-hairline bg-paper p-2 text-sm">
-              {canReviewSubmissions && (
-                <Link
-                  href="/admin/review"
-                  className="rounded-md px-2 py-1.5 text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite"
-                >
-                  На проверке
-                </Link>
+            <div className="hidden min-w-0 items-center gap-3 text-sm text-slate-500 lg:flex">
+              <Link href="/" className="shrink-0 hover:text-signal">
+                Личный кабинет
+              </Link>
+              <ChevronRight size={14} />
+              <span className="shrink-0 font-medium text-slate-800">
+                {[...learn, ...manage].find((e) => e[3] === active)?.[1] || "Школа"}
+              </span>
+              {breadcrumb && (
+                <>
+                  <ChevronRight size={14} />
+                  <span className="truncate">{breadcrumb}</span>
+                </>
               )}
-              {canAccessStudio && (
-                <Link
-                  href="/studio"
-                  className="rounded-md px-2 py-1.5 text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite"
-                >
-                  Studio
-                </Link>
-              )}
-              <div className="truncate border-t border-hairline px-2 pt-1.5 text-xs text-graphite-muted">
-                {email}
-              </div>
-              <form
-                action={async () => {
-                  "use server";
-                  const { signOut } = await import("@/auth");
-                  await signOut();
-                }}
-              >
-                <button
-                  type="submit"
-                  className="w-full rounded-md px-2 py-1.5 text-left text-graphite-muted transition-colors duration-150 hover:bg-black/5 hover:text-graphite"
-                >
-                  Выйти
-                </button>
-              </form>
             </div>
-          </details>
-        </div>
+            <div className="hidden items-center gap-3 lg:flex">
+              <Link
+                aria-label="Открыть профиль потока"
+                href="/stream"
+                className="grid size-9 place-items-center rounded-full bg-[#e1eaff] text-sm font-bold text-[#244cca]"
+              >
+                {email.slice(0, 2).toUpperCase()}
+              </Link>
+            </div>
+            <details className="lg:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg bg-slate-100 p-2 text-sm">
+                <Menu size={18} />
+                Меню
+              </summary>
+              <div className="absolute top-full right-2 flex max-h-[80dvh] w-[min(310px,94vw)] flex-col overflow-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+                {nav}
+              </div>
+            </details>
+          </header>
+          <div className="mx-auto max-w-[1350px] px-4 py-6 sm:px-8 sm:py-8 xl:px-12">{children}</div>
+        </main>
       </div>
-
-      <main id="main-content" className="min-h-screen flex-1 px-5 pb-16 pt-20 lg:px-10 lg:pt-0">
-        <div className="hidden items-center gap-2 border-b border-hairline py-4 text-sm text-graphite-muted lg:flex">
-          <span>{NAV_LABEL[active]}</span>
-          {breadcrumb && (
-            <>
-              <span aria-hidden="true">/</span>
-              <span className="text-graphite">{breadcrumb}</span>
-            </>
-          )}
-        </div>
-        <div className="lg:pt-8">{children}</div>
-      </main>
     </div>
   );
 }

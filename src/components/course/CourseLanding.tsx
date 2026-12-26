@@ -202,7 +202,7 @@ export function CourseLanding({ course, copy, totals }: { course: CourseDefiniti
             <Reveal className="flex flex-col gap-6">
               <span className={`${EYEBROW} text-sky-on-ink`}>Модули 3–5 и домашние работы</span>
               <h2 className="text-[clamp(36px,4.6vw,60px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-                Дальше — в потоке, с разбором от автора
+                Практика, разборы и сертификат
               </h2>
               <p className="max-w-[32em] text-[19px] leading-[1.6] text-ink-muted">
                 {copy.cohortText}

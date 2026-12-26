@@ -35,6 +35,7 @@ export type FeedbackNotifyInput = {
   moduleId: string;
   status: ReviewStatusForNotify;
   feedbackText: string;
+  agent?: boolean;
   siteUrl: string;
   /** Rubric total, if this review included scoring (see homework-scoring.ts). */
   score?: { total: number; max: number; pass: number } | null;
@@ -50,7 +51,7 @@ export function buildFeedbackNotifyEmail(input: FeedbackNotifyInput): { subject:
     lines.push("", `Балл: ${total} из ${max} (проходной — ${pass}).`);
   }
   const feedback = input.feedbackText.trim();
-  if (feedback) lines.push("", "Комментарий автора:", feedback);
+  if (feedback) lines.push("", input.agent ? "Разбор ИИ-агента" : "Комментарий автора:", feedback);
   lines.push("", `Открыть: ${link}`);
   return { subject, text: lines.join("\n") };
 }

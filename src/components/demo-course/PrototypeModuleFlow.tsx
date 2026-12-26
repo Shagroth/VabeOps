@@ -1,5 +1,6 @@
 "use client";
 
+import { saveStep } from "@/app/modules/[id]/actions";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PrototypeModule, PrototypeStep } from "@/content/demo-course-program";
@@ -33,11 +34,11 @@ function initialState(module: PrototypeModule): FlowState {
   };
 }
 
-function loadState(module: PrototypeModule): FlowState {
+function loadState(module: PrototypeModule, key:string): FlowState {
   const empty = initialState(module);
   if (typeof window === "undefined") return empty;
   try {
-    const raw = window.localStorage.getItem(storageKeyOf(module));
+    const raw = window.localStorage.getItem(key);
     if (!raw) return empty;
     const saved = JSON.parse(raw) as Partial<FlowState>;
     const safeStep = Number.isInteger(saved.step) && (saved.step ?? 0) >= 0 && (saved.step ?? 0) < module.steps.length ? saved.step! : 0;
@@ -53,8 +54,11 @@ function formatArtifact(module: PrototypeModule, fields: Record<string, string>,
   return `# ${module.artifactName}\n\nМодуль ${String(module.number).padStart(2, "0")}: ${module.title}\n\n${sections}\n\n## Следующий шаг\n${reflection || "_Не заполнено_"}\n`;
 }
 
-export function PrototypeModuleFlow({ module, workspace, track }: { module: PrototypeModule; workspace?: WorkspaceFlowLinks; track?: FunnelTarget }) {
+export function PrototypeModuleFlow({ module, workspace, track, progress }: { progress?:{moduleId:string;enrollmentId:string;step?:number}; module: PrototypeModule; workspace?: WorkspaceFlowLinks; track?: FunnelTarget }) {
   const mark = useFunnel(track);
+  const storageKey=progress ? "kg:"+progress.enrollmentId+":"+progress.moduleId : storageKeyOf(module);
+  const moduleId=progress?.moduleId;
+  const initialStep=progress?.step;
   const [state, setState] = useState(() => initialState(module));
   const [hydrated, setHydrated] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -66,14 +70,25 @@ export function PrototypeModuleFlow({ module, workspace, track }: { module: Prot
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(loadState(module));
+    setState(() => {
+      const saved=loadState(module,storageKey);
+      if(initialStep!==undefined && initialStep>=0 && initialStep<module.steps.length)
+        return {...saved,step:initialStep,maxStepReached:Math.max(saved.maxStepReached,initialStep)};
+      return saved;
+    });
     setHydrated(true);
-  }, [module]);
+  }, [module,storageKey,initialStep]);
+
+  useEffect(()=>{
+    if(!hydrated || !moduleId) return;
+    const timer=setTimeout(()=>{ void saveStep(moduleId,state.step).catch(()=>{}); },350);
+    return ()=>clearTimeout(timer);
+  },[hydrated,moduleId,state.step]);
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(storageKeyOf(module), JSON.stringify(state));
-  }, [hydrated, module, state]);
+    window.localStorage.setItem(storageKey, JSON.stringify(state));
+  }, [hydrated, storageKey, state]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -121,7 +136,7 @@ export function PrototypeModuleFlow({ module, workspace, track }: { module: Prot
   }
 
   function reset() {
-    window.localStorage.removeItem(storageKeyOf(module));
+    window.localStorage.removeItem(storageKey);
     setState(initialState(module));
     setCopyState("idle");
   }

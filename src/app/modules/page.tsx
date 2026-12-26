@@ -44,10 +44,10 @@ export default async function ModulesPage() {
       <div className="mx-auto flex max-w-[1080px] flex-col gap-10 text-[17px]">
         <DashboardHeader
           eyebrow="Программа"
-          title={enrollments.length > 0 ? "Недели твоих курсов" : "Программа появится после зачисления"}
+          title={enrollments.length > 0 ? "Мои уроки" : "Программа появится после зачисления"}
           lead={
             enrollments.length > 0
-              ? "В каждой неделе — урок, лаборатория, домашняя работа и разбор от автора."
+              ? "Выбери модуль, чтобы открыть урок, выполнить практику или посмотреть разбор."
               : undefined
           }
         />

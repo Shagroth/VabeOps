@@ -116,6 +116,9 @@ export default async function ModulePage({
         conditionsResponse: latestVersion.conditionsResponse ?? undefined,
       }
     : {};
+  const progress=await prisma.lessonProgress.findUnique({
+    where:{enrollmentId_moduleId:{enrollmentId:enrollment.id,moduleId:id}},select:{step:true}
+  });
   const flowLinks = {
     nextHref: nextOpenHref,
     nextLabel: nextWeek ? `К неделе ${nextWeek.weekNumber} →` : undefined,
@@ -153,8 +156,8 @@ export default async function ModulePage({
 
             {videoUrl && <video controls className="w-full rounded-lg" src={videoUrl} />}
 
-            <section aria-label="Урок">
-              <PrototypeModuleFlow module={course.prototype} workspace={flowLinks} />
+            <section aria-label="Урок" id="lesson">
+              <PrototypeModuleFlow module={course.prototype} workspace={flowLinks} progress={{moduleId:id, enrollmentId:enrollment.id, step:progress?.step}} />
             </section>
 
             {course.homework && (
@@ -189,7 +192,7 @@ export default async function ModulePage({
             </section>
           )}
 
-          <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-white/50 p-5 sm:p-6">
+          <section id="review" className="flex flex-col gap-3 rounded-2xl border border-hairline bg-white/50 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Сдача домашней работы</h2>
               {submission && <SubmissionStatusBadge status={submission.status} />}
@@ -207,7 +210,7 @@ export default async function ModulePage({
                   return (
                     <div key={f.id}>
                       <div className="text-xs text-graphite-muted">
-                        {displayName(f.author, "Автор")} · {f.createdAt.toLocaleString("ru-RU")}
+                        {f.agentVersionId ? "ИИ-разбор" : displayName(f.author, "Автор")} · {f.createdAt.toLocaleString("ru-RU")}
                       </div>
                       {f.content && <p className="whitespace-pre-wrap">{f.content}</p>}
                       {scores && (

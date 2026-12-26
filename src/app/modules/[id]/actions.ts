@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { getCourse } from "@/content/course-catalog";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { clamp } from "@/lib/validation";
@@ -45,7 +46,7 @@ function sanitizeBreakdown(breakdown: DecisionBreakdown): DecisionBreakdown {
  * with one query instead of trusting the moduleId a client happened to send.
  */
 async function requireOpenModuleMembership(moduleId: string, userId: string) {
-  const mod = await prisma.module.findUnique({ where: { id: moduleId } });
+  const mod = await prisma.module.findUnique({ where: { id: moduleId }, include:{cohort:{select:{course:true}}} });
   if (!mod) throw new Error("Module not found");
 
   const enrollment = await prisma.enrollment.findUnique({
@@ -60,7 +61,8 @@ async function requireOpenModuleMembership(moduleId: string, userId: string) {
 export async function submitAssignment(
   moduleId: string,
   breakdown: DecisionBreakdown,
-  publishToCohort: boolean
+  publishToCohort: boolean,
+  allowAgent = false
 ) {
   const session = await auth();
   if (!session?.user) throw new Error("Not authenticated");
@@ -69,20 +71,22 @@ export async function submitAssignment(
 
   const clean = sanitizeBreakdown(breakdown);
 
+  if (typeof publishToCohort !== "boolean") throw new Error("Invalid visibility");
+  if (!clean.content.trim()) throw new Error("Empty assignment");
+  const agentReviewAllowed=allowAgent===true;
   const submission = await prisma.submission.upsert({
     where: { moduleId_userId: { moduleId, userId: session.user.id } },
-    update: { status: "SUBMITTED", publishedToCohort: publishToCohort },
+    update: { status: "SUBMITTED", publishedToCohort: publishToCohort, agentReviewAllowed, versions:{create:clean} },
     create: {
       moduleId,
       userId: session.user.id,
       status: "SUBMITTED",
-      publishedToCohort: publishToCohort,
+      publishedToCohort: publishToCohort,agentReviewAllowed,versions:{create:clean},
     },
   });
 
-  await prisma.submissionVersion.create({
-    data: { submissionId: submission.id, ...clean },
-  });
+  revalidatePath("/");
+  revalidatePath("/admin/review");
 
   revalidatePath(`/modules/${moduleId}`);
   revalidatePath("/stream");
@@ -136,4 +140,15 @@ export async function submitFeedback(formId: string, answers: Record<string, str
     update: { answers: cleanAnswers, submittedAt: new Date() },
     create: { formId, userId: session.user.id, answers: cleanAnswers },
   });
+}
+
+export async function saveStep(moduleId:string,step:number) {
+  const session=await auth();
+  if (!session?.user?.id || !Number.isInteger(step) || step<0) return;
+  const {mod,enrollment}=await requireOpenModuleMembership(moduleId,session.user.id);
+  const content=getCourse(mod.cohort.course).getContent(mod.courseModuleNumber);
+  if(!content || step>=content.prototype.steps.length) return;
+  const key={moduleId,enrollmentId:enrollment.id};
+  await prisma.lessonProgress.upsert({where:{enrollmentId_moduleId:key},create:{...key,step},update:{step}});
+  revalidatePath("/");
 }

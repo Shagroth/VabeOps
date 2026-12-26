@@ -20,22 +20,22 @@ export function LockedModuleNotice({
       <div className="grid gap-8 rounded-[28px] border border-hairline bg-white p-7 sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
         <div>
           <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-graphite-muted">
-            <span className="mr-2 text-string">0{moduleNumber}</span>для участников пилота
+            <span className="mr-2 text-string">0{moduleNumber}</span>для участников курса
           </span>
           <h2 className="mt-4 max-w-[22ch] text-[clamp(28px,3.2vw,40px)] font-extrabold leading-[1.05] tracking-[-0.03em]">
             Уроки, лаборатория и домашняя работа открываются в рабочем пространстве
           </h2>
           <p className="mt-5 max-w-[56ch] leading-relaxed text-graphite-soft">
             В открытом доступе — первые два модуля. Здесь участники собирают «{artifactName}», сдают домашнюю
-            работу «{homeworkTitle}» и получают разбор от автора.
+            работу «{homeworkTitle}» и получают разбор решения.
           </p>
         </div>
         <div className="flex flex-col gap-3">
           <Link
-            href="/#apply"
+            href={openModuleHref.startsWith("/first-flight") ? "/apply?course=FIRST_FLIGHT" : "/apply?course=ENGINEERS"}
             className="kg-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 text-center font-semibold text-signal-ink hover:bg-sky-deep"
           >
-            Подать заявку на пилот <span aria-hidden="true" className="kg-arrow">→</span>
+            Подать заявку на курс <span aria-hidden="true" className="kg-arrow">→</span>
           </Link>
           <Link
             href="/modules"

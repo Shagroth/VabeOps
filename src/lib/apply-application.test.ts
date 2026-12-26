@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import type { ApplicationInput } from "./validation.ts";
 import { processApplicationSubmission, type ApplicationStore } from "./apply-application.ts";
 
 function validFormData(overrides: Record<string, string> = {}) {
@@ -9,37 +10,53 @@ function validFormData(overrides: Record<string, string> = {}) {
   fd.set("experience", overrides.experience ?? "Used Claude Code daily");
   fd.set("workGoal", overrides.workGoal ?? "Ship agent workflows safely");
   fd.set("consent", overrides.consent ?? "on");
+  if (overrides.course) fd.set("course", overrides.course);
   if (overrides.company) fd.set("company", overrides.company);
   return fd;
 }
 
-function memoryStore(seed: string[] = []): ApplicationStore & { created: string[] } {
-  const emails = new Set(seed);
-  const created: string[] = [];
+function memoryStore() {
+  const created: Pick<ApplicationInput, "email" | "course">[] = [];
   return {
     created,
-    async findByEmail(email) {
-      return emails.has(email) ? { email } : null;
+    async findByEmailAndCourse(email, course) {
+      return created.find((row) => row.email === email && row.course === course) ?? null;
     },
-    async create(data) {
-      emails.add(data.email);
-      created.push(data.email);
+    async create({ email, course }) {
+      created.push({ email, course });
     },
-  };
+  } satisfies ApplicationStore & { created: typeof created };
 }
 
-test("processApplicationSubmission creates a new application on first submit", async () => {
+test("processApplicationSubmission defaults to Engineers on first submit without a course", async () => {
   const store = memoryStore();
   const result = await processApplicationSubmission(validFormData(), store, "cid-1");
   assert.equal(result.ok, true);
-  assert.deepEqual(store.created, ["alex@example.com"]);
+  assert.deepEqual(store.created, [{ email: "alex@example.com", course: "ENGINEERS" }]);
 });
 
-test("processApplicationSubmission is idempotent on a duplicate email", async () => {
-  const store = memoryStore(["alex@example.com"]);
-  const result = await processApplicationSubmission(validFormData(), store, "cid-2");
-  assert.equal(result.ok, true);
-  assert.deepEqual(store.created, [], "must not write a second row for the same email");
+test("repeat applications to the same course use the normalized email", async () => {
+  const store = memoryStore();
+  for (const email of [" Alex@EXAMPLE.com ", "alex@example.com", "other@example.com"]) {
+    const result = await processApplicationSubmission(validFormData({ email }), store, "cid-2");
+    assert.equal(result.ok, true);
+  }
+  assert.deepEqual(store.created, [
+    { email: "alex@example.com", course: "ENGINEERS" },
+    { email: "other@example.com", course: "ENGINEERS" },
+  ]);
+});
+
+test("one email can apply to both courses while repeat submissions stay idempotent", async () => {
+  const store = memoryStore();
+  for (const course of ["ENGINEERS", "FIRST_FLIGHT", "FIRST_FLIGHT", "ENGINEERS"]) {
+    const result = await processApplicationSubmission(validFormData({ course }), store, "cid-courses");
+    assert.equal(result.ok, true);
+  }
+  assert.deepEqual(store.created, [
+    { email: "alex@example.com", course: "ENGINEERS" },
+    { email: "alex@example.com", course: "FIRST_FLIGHT" },
+  ]);
 });
 
 test("processApplicationSubmission silently accepts a honeypot-tripped bot without writing", async () => {
@@ -59,7 +76,7 @@ test("processApplicationSubmission returns field errors without touching the sto
 
 test("processApplicationSubmission returns a neutral error when the store write fails", async () => {
   const store: ApplicationStore = {
-    async findByEmail() {
+    async findByEmailAndCourse() {
       return null;
     },
     async create() {
@@ -77,7 +94,7 @@ test("processApplicationSubmission returns a neutral error when the store write 
 
 test("processApplicationSubmission returns a neutral error when the duplicate check itself fails", async () => {
   const store: ApplicationStore = {
-    async findByEmail() {
+    async findByEmailAndCourse() {
       throw new Error("ECONNREFUSED");
     },
     async create() {
