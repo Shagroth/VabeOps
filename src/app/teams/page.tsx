@@ -5,7 +5,7 @@ import { Award, ArrowUpRight, Clock3, CalendarClock, Download, FileCheck2, Users
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 import { TeamPlanner } from "@/components/academy/TeamPlanner";
-import { TEAM_ORDER, TEAM_PROGRAMME, teamPlan } from "@/content/academy/team";
+import { readTeamSelection, TEAM_ORDER, TEAM_PROGRAMME, teamPlan } from "@/content/academy/team";
 import { getCourse } from "@/content/course-catalog";
 import css from "./Teams.module.css";
 
@@ -20,7 +20,12 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: "/teams", images: ["/academy/engineering.webp"] },
 };
 
-export default function TeamsPage() {
+export default async function TeamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const selection = readTeamSelection(await searchParams);
   const plans = TEAM_ORDER.map((k) => teamPlan(getCourse(k)));
   return (
     <div className={css.root}>
@@ -75,7 +80,7 @@ export default function TeamsPage() {
             />
           </a>
         </section>
-        <TeamPlanner plans={plans} />
+        <TeamPlanner key={selection.course + selection.hours} plans={plans} initial={selection} />
         <section className={css.demo}>
           <div>
             <span className={css.eyebrow}>

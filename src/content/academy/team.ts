@@ -1,4 +1,4 @@
-import type { CourseKey } from "../course-list.ts";
+import { COURSE_LIST, type CourseKey } from "../course-list.ts";
 import type { CourseDefinition } from "../course-catalog.ts";
 
 export const TEAM_PROGRAMME = "/academy/kitegrip-for-teams.pdf";
@@ -11,6 +11,26 @@ export const TEAM_ORDER: readonly CourseKey[] = [
   "RAG_ENGINEERING",
   "PRODUCTION_AGENTS",
 ];
+
+export const WEEKLY_HOURS = [2, 4, 6, 8] as const;
+export type WeeklyHours = (typeof WEEKLY_HOURS)[number];
+export type Selection = { course: CourseKey; hours: WeeklyHours };
+
+export function readTeamSelection(params: Record<string, string | string[] | undefined>): Selection {
+  return {
+    course: TEAM_ORDER.find((key) => key === params.course) ?? "ENGINEERS",
+    hours: WEEKLY_HOURS.find((n) => String(n) === params.hours) ?? 4,
+  };
+}
+
+// Construct a fresh link. Never copy a visitor's tracking parameters or fragments.
+export function teamPath({ course, hours }: Selection) {
+  return "/teams?course=" + course + "&hours=" + hours;
+}
+
+export function sampleCertificate(key: CourseKey) {
+  return "/teams/" + COURSE_LIST[key].art + "-sample.png";
+}
 
 type TeamOutcome = {
   goal: string;
