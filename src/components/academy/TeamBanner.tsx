@@ -22,6 +22,9 @@ export function TeamBanner() {
           >
             Составить план <ArrowUpRight size={17} />
           </Link>
+          <Link href="/practice/on-call" prefetch={false} className="kg-link inline-flex min-h-11 items-center">
+            Пройти «Дежурную смену»
+          </Link>
           <a className="kg-link inline-flex min-h-11 items-center" href={TEAM_PROGRAMME} download>
             Скачать буклет PDF
           </a>

@@ -18,13 +18,11 @@ export function CommentThread({
     <div className="flex flex-col gap-3">
       {comments.map((c) => (
         <div key={c.id} className="text-sm">
-          <span className="text-black/50">{c.author}: </span>
+          <span className="text-slate-600">{c.author}: </span>
           {c.content}
         </div>
       ))}
-      {comments.length === 0 && (
-        <p className="text-sm text-black/40">Обсуждения пока нет.</p>
-      )}
+      {comments.length === 0 && <p className="text-sm text-slate-600">Обсуждения пока нет.</p>}
 
       <form
         onSubmit={(e) => {
@@ -34,13 +32,14 @@ export function CommentThread({
             setContent("");
           });
         }}
-        className="flex gap-2"
+        className="flex flex-wrap gap-2"
       >
         <input
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Написать в обсуждение недели..."
-          className="flex-1 rounded-lg border border-black/15 p-2 text-sm"
+          aria-label="Комментарий к модулю"
+          placeholder="Написать комментарий…"
+          className="min-w-[min(100%,11rem)] flex-1 rounded-lg border border-slate-400 bg-white p-2 text-base placeholder:text-slate-600"
         />
         <button
           type="submit"

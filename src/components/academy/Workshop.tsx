@@ -367,7 +367,19 @@ function Threshold({ exercise: ex, ...note }: Note & { exercise: Extract<Experim
 function Contrast({ exercise, ...note }: Note & { exercise: Extract<Experiment, { type: "contrast" }> }) {
   const [fg, setFg] = useState(exercise.foreground);
   const [bg, setBg] = useState(exercise.background);
+  const [showSample, setShowSample] = useState(false);
   const ratio = contrastRatio(fg, bg);
+  const lowContrast = ratio < 4.5;
+  const sample = (
+    <>
+      <b>Первая чашка</b>
+      <p>
+        Воскресенье, 11:00
+        <br />
+        45&nbsp;₾ за человека
+      </p>
+    </>
+  );
   return (
     <>
       <div className={css.pickers}>
@@ -380,10 +392,48 @@ function Contrast({ exercise, ...note }: Note & { exercise: Extract<Experiment, 
           Фон · {bg}
         </label>
       </div>
-      <div className={css.sample} style={{ background: bg, color: fg }}>
-        <b>Керамика для начинающих</b>
-        <p>Воскресенье, 11:00 · осталось два места</p>
+      <div className={css.comparison}>
+        <div>
+          <span>Контрольный образец</span>
+          <div className={css.sample}>{sample}</div>
+        </div>
+        <div>
+          <span>Выбранные цвета · {lowContrast && !showSample ? "макет" : "тот же текст"}</span>
+          {/* This visual duplicate can be intentionally illegible. The reference remains readable at every setting. */}
+          <div className={css.sample} aria-hidden="true" style={{ background: bg, color: fg }}>
+            {lowContrast && !showSample ? (
+              <div className={css.strokes}>
+                <span />
+                <span />
+                <span />
+              </div>
+            ) : (
+              sample
+            )}
+          </div>
+        </div>
       </div>
+      <p className="sr-only" role="status">
+        Контраст {(Math.floor(ratio * 100) / 100).toFixed(2)} к 1.{" "}
+        {lowContrast ? "Ниже порога для обычного текста." : "Достаточно для обычного текста."}
+      </p>
+      {lowContrast && (
+        <label className={css.sampleToggle}>
+          <input type="checkbox" checked={showSample} onChange={(e) => setShowSample(e.target.checked)} />
+          Показать текст с низким контрастом для сравнения
+        </label>
+      )}
+      <button
+        type="button"
+        className="kg-link min-h-11 self-start text-sm font-semibold text-signal"
+        onClick={() => {
+          setShowSample(false);
+          setFg(exercise.foreground);
+          setBg(exercise.background);
+        }}
+      >
+        Вернуть исходные цвета
+      </button>
       <Result
         {...note}
         ok={ratio >= 4.5}

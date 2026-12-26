@@ -418,9 +418,61 @@
   height: 44px;
   cursor: pointer;
 }
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.comparison > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+}
+.comparison > div > span {
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--graphite-soft);
+}
 .sample {
+  background: white;
+  color: #17263b;
+  border: 1px solid #dae2ef;
   border-radius: 18px;
   padding: 24px;
+}
+.sampleToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 15px;
+  margin-top: 8px;
+}
+.sampleToggle input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--signal);
+}
+.strokes {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0;
+}
+.strokes span {
+  height: 8px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.strokes span:first-child {
+  width: 80%;
+  height: 16px;
+  margin-bottom: 12px;
+}
+.strokes span:last-child {
+  width: 65%;
 }
 .sample b {
   font-size: 24px;

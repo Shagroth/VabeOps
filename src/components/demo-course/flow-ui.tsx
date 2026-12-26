@@ -93,7 +93,7 @@ export function FlowShell({
   return (
     <div className="@container/module overflow-clip rounded-[28px] border border-hairline bg-white">
       <div className="grid min-h-[760px] min-w-0 @min-[935px]/module:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="min-w-0 [overflow-wrap:anywhere] bg-ink text-ink-foreground">
+        <aside aria-label="Этапы модуля" className="min-w-0 [overflow-wrap:anywhere] bg-ink text-ink-foreground">
           <div className="@min-[935px]/module:sticky @min-[935px]/module:top-[100px]">
             <div className="p-6 pb-2 @min-[935px]/module:p-8 @min-[935px]/module:pb-4">
               <div className="flex items-center justify-between gap-4 font-mono text-[13px]">
@@ -126,23 +126,24 @@ export function FlowShell({
                         disabled={!reachable}
                         onClick={() => onGoTo(index)}
                         aria-current={active ? "step" : undefined}
-                        aria-label={`${item.index}. ${item.label} — ${state}`}
                         className={`group relative z-[1] flex min-h-11 min-w-0 items-center justify-center gap-3.5 @min-[935px]/module:min-w-11 rounded-2xl text-left transition-colors @min-[935px]/module:w-full @min-[935px]/module:items-start @min-[935px]/module:justify-start @min-[935px]/module:px-2 @min-[935px]/module:py-2.5 ${
                           reachable && !active ? "@min-[935px]/module:hover:bg-ink-raised" : ""
                         } ${reachable ? "" : "cursor-not-allowed"}`}
                       >
                         <span
-                          className={`flex h-7 w-7 flex-none items-center justify-center rounded-full font-mono text-[11px] transition-colors duration-300 ${
+                          aria-hidden={passed && !active}
+                          className={`flex h-7 w-7 flex-none items-center justify-center rounded-full font-mono text-[11px] ${
                             active
                               ? "bg-paper text-ink"
                               : passed
-                                ? "bg-string text-white"
+                                ? "bg-[#b53722] text-white"
                                 : "border-[1.5px] border-ink-line bg-ink text-ink-muted"
                           }`}
                         >
                           {passed && !active ? "✓" : item.index}
                         </span>
-                        <span className="hidden @min-[935px]/module:block">
+                        <span className="sr-only @min-[935px]/module:not-sr-only">
+                          {passed && !active && <span className="sr-only">{item.index} </span>}
                           <span
                             className={`block text-[15px] font-semibold leading-snug ${reachable ? "text-ink-foreground" : "text-ink-muted"}`}
                           >
@@ -151,6 +152,7 @@ export function FlowShell({
                           {item.label !== item.short && (
                             <span className="mt-0.5 block text-[13px] leading-snug text-ink-muted">{item.short}</span>
                           )}
+                          <span className="sr-only"> — {state}</span>
                         </span>
                       </button>
                       {index < last && (

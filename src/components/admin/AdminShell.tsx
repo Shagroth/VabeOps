@@ -106,7 +106,7 @@ export async function AdminShell({
         Перейти к содержанию
       </a>
       <div className={css.frame}>
-        <aside className={css.sidebar}>
+        <aside aria-label="Управление школой" className={css.sidebar}>
           <Link href={mentor ? "/admin/review" : "/admin"} className={css.logo}>
             <KiteGripLogo size="sm" />
           </Link>

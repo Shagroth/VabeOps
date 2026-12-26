@@ -353,7 +353,7 @@ function Board({ course }: { course: CourseAccess }) {
                   <LessonCard key={w.id} week={w} />
                 ))}
                 {!g.rows.length && (
-                  <div className="flex min-h-24 items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 text-sm text-slate-500">
+                  <div className="flex min-h-24 items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 text-sm text-slate-600">
                     <CircleDashed size={16} />
                     {g.name === "К выполнению"
                       ? "Нет заданий"

@@ -8,6 +8,7 @@ const COLUMNS = [
     links: [
       { href: "/learn", label: "Все направления" },
       { href: "/teams", label: "Для команд и HR" },
+      { href: "/practice/on-call", label: "Дежурная смена" },
       { href: "/learn#program", label: "Подобрать курс" },
       { href: "/learn#faq", label: "Вопросы" },
       { href: "/apply", label: "Подать заявку" },
