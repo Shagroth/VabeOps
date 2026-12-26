@@ -97,7 +97,7 @@ export function Header() {
             className="kg-btn kg-menu-item mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-full bg-signal px-7 text-[17px] font-semibold text-signal-ink"
             style={{ "--i": NAV.length } as CSSProperties}
           >
-            Подать заявку на пилот
+            Подать заявку на курс
           </Link>
         </nav>
       )}

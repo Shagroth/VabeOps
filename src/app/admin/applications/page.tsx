@@ -1,3 +1,4 @@
+import { retryApplicationNotice } from "@/app/apply/actions";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
@@ -21,7 +22,7 @@ export default async function ApplicationsPage({
   const { problem, application: problemApplicationId } = await searchParams;
 
   const applications = await prisma.application.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{status:"asc"},{ createdAt: "desc" }],
   });
 
   const cohorts = await prisma.cohort.findMany({
@@ -39,7 +40,8 @@ export default async function ApplicationsPage({
   return (
     <WorkspaceShell active="admin" email={session.user.email ?? ""} canAccessStudio canReviewSubmissions>
     <div className="mx-auto max-w-[860px]">
-      <h1 className="mb-6 text-2xl font-semibold">Заявки</h1>
+      <h1 className="mb-6 text-2xl font-semibold">Заявки · {applications.filter(a=>a.status==="PENDING").length} новых</h1>
+      {!applications.length&&<p>Заявок пока нет.</p>}
       <ul className="flex flex-col gap-4">
         {applications.map((a) => {
           const accept = setApplicationStatus.bind(null, a.id, "ACCEPTED");
@@ -89,7 +91,7 @@ export default async function ApplicationsPage({
               </>
             );
           return (
-            <li key={a.id} className="rounded-lg border border-black/10 p-4">
+            <li id={"application-"+a.id} key={a.id} className="rounded-lg border border-black/10 p-4">
               <div className="mb-2 flex items-center justify-between">
                 <div>
                   <span className="font-medium">{a.name}</span>{" "}
@@ -99,6 +101,13 @@ export default async function ApplicationsPage({
                 <span className="text-xs text-black/50">
                   {STATUS_LABEL[a.status]}
                 </span>
+              </div>
+              <div className="mb-4 flex flex-wrap gap-2 text-xs text-slate-600">
+                <span>{a.createdAt.toLocaleString("ru-RU",{timeZone:"Asia/Tbilisi"})} (Тбилиси)</span>
+                {a.notifiedAt?<span className="text-emerald-800">Письмо администратору отправлено</span>:a.status==="PENDING"&&
+                  <form action={retryApplicationNotice.bind(null,a.id)}>
+                    <span>Нет отметки об отправке. </span><button className="text-signal underline">Прислать уведомление</button>
+                  </form>}
               </div>
               <p className="mb-1 text-sm">
                 <span className="text-black/50">Опыт: </span>

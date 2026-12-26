@@ -54,6 +54,7 @@ export function SubmissionForm({
     revisitCondition: breakdown.revisitCondition ?? "",
     conditionsResponse: initial.conditionsResponse ?? "",
   });
+  const [allowAgent,setAllowAgent]=useState(false);
   const [publish, setPublish] = useState(initialPublished);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -86,7 +87,8 @@ export function SubmissionForm({
         setError(null);
         startTransition(async () => {
           try {
-            await submitAssignment(moduleId, values, publish);
+            await submitAssignment(moduleId, values, publish, allowAgent);
+            setAllowAgent(false);
             setSaved(true);
           } catch {
             setError("Не удалось отправить. Проверь соединение и попробуй ещё раз — введённый текст не потерян.");
@@ -168,6 +170,11 @@ export function SubmissionForm({
           Поделиться этим решением в «Потоке» когорты. По умолчанию сдача видна только тебе и
           автору — не публикуй здесь секреты или закрытый рабочий код.
         </span>
+      </label>
+
+      <label className="flex items-start gap-2 text-sm text-graphite-muted">
+        <input className="mt-1 shrink-0" type="checkbox" checked={allowAgent} onChange={e=>{setAllowAgent(e.target.checked);setSaved(false)}}/>
+        <span>Разрешаю ИИ-агенту школы проверить эту версию и выставить баллы. Текст работы может попасть во внешний ИИ-сервис. Убери персональные данные, секреты и код компании. Без согласия работу проверит наставник.</span>
       </label>
 
       {error && (

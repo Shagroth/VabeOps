@@ -19,6 +19,8 @@ const weeks = PROGRAM_MODULES.map((m, i) => ({
   title: m.shortTitle,
   isOpen: true,
   status: STATUS[i],
+  task: m.result,
+  steps: 7,
 }));
 
 export const ENROLLED_OVERVIEW: OverviewData = {
@@ -40,7 +42,7 @@ export const ENROLLED_OVERVIEW: OverviewData = {
   ],
   nextStep: { kind: "revision", week: weeks[1] },
   needsName: true,
-  nextSession: { label: "Кикофф", when: "[ДАТА СОЗВОНА]", link: "#" },
+  nextSession: null,
 };
 
 export const NO_COHORT_OVERVIEW: OverviewData = {

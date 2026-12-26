@@ -49,8 +49,7 @@ export function ApplyForm({
       <div role="status" className={`rounded-[20px] border p-7 text-[15px] leading-relaxed ${s.confirm}`}>
         <p className="mb-2 text-xl font-extrabold tracking-[-0.02em]">Заявка отправлена.</p>
         <p className={s.confirmMuted}>
-          Пилот бесплатный, мест пять. Автор читает каждую заявку сам, поэтому точный срок
-          ответа обещать не будем. Если тебя выберут, доступ придёт на указанный email.
+          После зачисления пришлём ссылку на указанный email. Пока ждёшь, можно пройти первые два модуля без регистрации.
         </p>
       </div>
     );
@@ -143,13 +142,13 @@ export function ApplyForm({
       </label>
 
       <p className={`text-sm ${s.hint}`}>
-        Пилот бесплатный. Подписки на AI-инструменты (Claude, Cursor и т. п.) оплачиваешь сам.
+        Сейчас обучение бесплатное. Подписки на AI-инструменты (Claude, Cursor и т. п.) оплачиваешь сам.
       </p>
 
       <label className={`flex items-start gap-3 text-sm leading-normal ${s.hint}`}>
         <input type="checkbox" name="consent" required className="mt-px h-5 w-5 flex-none accent-signal" />
         <span>
-          Согласен(на), что имя, email и ответы из этой формы автор пилота использует только
+          Согласен(на), что имя, email и ответы из этой формы школа использует только
           для рассмотрения заявки и свяжется со мной по указанному email. Подробнее —{" "}
           <Link href="/privacy" className="underline underline-offset-2">
             как обрабатываются данные
@@ -164,7 +163,7 @@ export function ApplyForm({
         disabled={isPending}
         className={`kg-btn min-h-14 rounded-full px-7 text-[17px] font-semibold disabled:opacity-60 ${s.button}`}
       >
-        {isPending ? "Отправляю…" : "Подать заявку на пилот"}
+        {isPending ? "Отправляю…" : "Подать заявку на курс"}
       </button>
     </form>
   );

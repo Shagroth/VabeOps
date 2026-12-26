@@ -10,6 +10,7 @@ export const STUDIO_ROLES = ["ADMIN", "EDITOR", "AUTHOR"];
 
 export async function requireRole(roles: string[]) {
   const session = await auth();
+  if (!session?.user && roles.includes("ADMIN")) redirect("/admin/login");
   if (!session?.user || !roles.includes(session.user.role)) {
     redirect("/");
   }

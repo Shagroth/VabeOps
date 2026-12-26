@@ -81,7 +81,7 @@ export default async function EventDetailPage({
               </div>
 
               <div className="mt-8 rounded-2xl border border-system/30 bg-system/5 p-6 text-sm">
-                Дата пока не подтверждена. Оставь заявку на пилот — участники пилота узнают о
+                Дата пока не подтверждена. Оставь заявку на курс. Участники узнают о
                 дате первыми.
               </div>
             </>
@@ -110,7 +110,7 @@ export default async function EventDetailPage({
             href="/#apply"
             className="mt-8 inline-flex rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-ink-foreground transition-transform duration-150 hover:scale-[1.02]"
           >
-            Подать заявку на пилот
+            Подать заявку на курс
           </Link>
         </section>
       </main>

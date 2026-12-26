@@ -30,6 +30,7 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
                 <div><dt className="text-graphite-muted">Дата выдачи</dt><dd>{formatCertificateDate(certificate.issuedAt)}</dd></div>
                 <div><dt className="text-graphite-muted">Номер</dt><dd className="break-all font-mono">{id}</dd></div>
               </dl>
+              <p className="text-sm text-graphite-muted">Сертификат подтверждает приёмку работ по пяти модулям. Проверка имени сверяет написание с сертификатом. Школа не проверяет личность по документам.</p>
               <NameCheckForm id={id} />
             </>
           ) : (

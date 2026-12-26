@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "KiteGrip",
     title: "KiteGrip — Let it fly. Keep your grip.",
     description:
-      "ИИ летит быстро. Хватка — твоя. Школа работы с ИИ-агентами: сейчас идёт набор в закрытый бесплатный пилот KiteGrip for Engineers.",
+      "ИИ летит быстро. Хватка — твоя. Школа работы с ИИ-агентами: практика на своих задачах, разборы и проверяемый сертификат.",
     url: "/",
   },
 };

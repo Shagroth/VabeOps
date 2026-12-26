@@ -60,14 +60,12 @@ const WEEKS = [
   },
 ];
 
-const LIVE_CALLS = ["Кикофф", "Середина", "Финал"];
-
 const HOW_IT_WORKS = [
-  { title: "Материалы по неделям", detail: "Уроки записаны заранее, смотришь, когда удобно." },
-  { title: "Практика на твоих задачах", detail: "Задачи из настоящей работы инженера, без учебных игрушек." },
-  { title: "Обсуждения с потоком", detail: "Обсуждаем то, что проходим на этой неделе. Отдельного форума нет." },
-  { title: "Три живых созвона", detail: "Кикофф, середина и финал. Разбираем вживую, лекций не читаем." },
-  { title: "Обратная связь от автора", detail: "«Принято» или «на доработку» — и всегда с комментарием по делу." },
+  { title: "Уроки в своём темпе", detail: "Разбираешь инцидент, принимаешь решение и сверяешь его с объяснением." },
+  { title: "Практика на своей задаче", detail: "Пишешь контракт, настраиваешь инструмент или собираешь план проверки." },
+  { title: "Доска работ", detail: "Видишь, что предстоит сделать, что уже проверяют и где нужна доработка." },
+  { title: "Разбор по критериям", detail: "Получаешь комментарий к решению. Для каждой версии можно отдельно разрешить проверку ИИ-агентом." },
+  { title: "Именной сертификат", detail: "Когда все пять работ приняты, скачиваешь PDF. Тимлид или HR сможет проверить его по QR-коду." },
 ];
 
 const FAQ = [
@@ -81,7 +79,7 @@ const FAQ = [
   },
   {
     q: "Какие инструменты понадобятся?",
-    a: "Свой доступ к агенту вроде Claude Code или Cursor, на твоём аккаунте. В пилот он не входит.",
+    a: "Свой доступ к агенту вроде Claude Code или Cursor, на твоём аккаунте. Подписку на выбранный инструмент оплачиваешь сам.",
   },
   {
     q: "Сколько времени в неделю?",
@@ -89,11 +87,11 @@ const FAQ = [
   },
   {
     q: "Это точно бесплатно?",
-    a: "Да, пилотный поток бесплатный. Платные потоки появятся позже, отдельно от него.",
+    a: "Сейчас обучение бесплатное. Первые два модуля обоих курсов можно пройти без регистрации.",
   },
   {
     q: "Как проходит отбор?",
-    a: "Через заявку ниже. Автор читает каждую сам, мест в пилоте пять.",
+    a: "Выбери курс и опиши задачу, которую хочешь решить. После зачисления пришлём ссылку для входа на почту.",
   },
 ];
 
@@ -162,7 +160,7 @@ export function PublicLanding() {
                 href="#apply"
                 className="kg-btn inline-flex min-h-14 items-center gap-2 rounded-full bg-signal px-[30px] font-semibold text-signal-ink hover:bg-sky-deep"
               >
-                Подать заявку на пилот <Arrow />
+                Подать заявку на курс <Arrow />
               </Link>
               <Link
                 href="#contract"
@@ -172,7 +170,7 @@ export function PublicLanding() {
               </Link>
             </div>
             <p className="kg-rise font-mono text-sm text-graphite-muted" style={step(6)}>
-              Бесплатный закрытый пилот · 5 мест · 5–7 недель · старт в декабре 2026
+              Открыт набор · первые два модуля без регистрации · сертификат за практику
             </p>
           </div>
 
@@ -233,10 +231,10 @@ export function PublicLanding() {
                   Агентная инженерия для тех, кто уже держит прод: выбор автономности, контекст, MCP, guardrails и
                   мультиагентные системы. С задачами для platform, DevOps, SRE и fullstack.
                 </p>
-                <p className="relative mt-auto font-mono text-[13px] text-sky-soft">5 модулей · задачи по ролям · пилот в декабре 2026</p>
+                <p className="relative mt-auto font-mono text-[13px] text-sky-soft">5 модулей · задачи по ролям · сертификат</p>
                 <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
                   <Link
-                    href="/demo-course"
+                    href="/demo-course/1"
                     className="kg-btn inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-ink hover:bg-ink hover:text-ink-foreground"
                   >
                     Начать с модуля 1 <Arrow />
@@ -261,15 +259,11 @@ export function PublicLanding() {
                   for Designers
                 </h3>
                 <p className="relative text-base leading-[1.55] text-graphite-soft">
-                  ИИ в дизайн-процессе, который ускоряет работу и не стирает твой почерк. [ПРОГРАММА]
+                  Как задавать ИИ визуальные ориентиры, сравнивать варианты макета и сохранять свой почерк.
                 </p>
-                <p className="relative mt-auto font-mono text-[13px] text-graphite-muted">[ФОРМАТ] · [ДЛИТЕЛЬНОСТЬ]</p>
-                <Link
-                  href="#apply"
-                  className="kg-btn relative inline-flex min-h-11 items-center self-start rounded-full border-[1.5px] border-graphite px-[19px] font-semibold hover:bg-ink hover:text-ink-foreground"
-                >
-                  Узнать о старте
-                </Link>
+                <p className="relative mt-auto text-base leading-[1.55] text-graphite-soft">
+                  Запись пока закрыта. Программа и дата старта появятся здесь.
+                </p>
               </article>
             </div>
 
@@ -288,7 +282,7 @@ export function PublicLanding() {
                 </p>
                 <p className="relative mt-auto font-mono text-[13px] text-ink-muted">5 модулей · теория со схемами · без кода</p>
                 <Link
-                  href="/first-flight"
+                  href="/first-flight/1"
                   className="kg-btn relative inline-flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] border-ink-foreground px-[19px] font-semibold hover:bg-paper hover:text-ink"
                 >
                   Начать с модуля 1 <Arrow />
@@ -303,16 +297,10 @@ export function PublicLanding() {
           <div className={`${CONTAINER} flex flex-col gap-10 py-24`}>
             <Reveal className="flex flex-wrap items-end justify-between gap-6">
               <div className="flex flex-col gap-3.5">
-                <span className={`${EYEBROW} text-graphite-muted`}>KiteGrip for Engineers · программа пилота</span>
-                <h2 className={`${H2} max-w-[14em]`}>Пять недель от первой задачи до нескольких агентов</h2>
+                <span className={`${EYEBROW} text-graphite-muted`}>KiteGrip for Engineers · программа курса</span>
+                <h2 className={`${H2} max-w-[14em]`}>Пять модулей от первой задачи до нескольких агентов</h2>
               </div>
-              <ul className="flex flex-wrap gap-2" aria-label="Живые созвоны">
-                {LIVE_CALLS.map((call) => (
-                  <li key={call} className="rounded-full border border-hairline px-3.5 py-1.5 text-sm">
-                    {call} · живой созвон
-                  </li>
-                ))}
-              </ul>
+              <Link href="/demo-course" className="kg-link font-semibold">Подробнее о курсе →</Link>
             </Reveal>
 
             <Reveal as="ol" mode="children" className="relative flex flex-col">
@@ -480,24 +468,22 @@ export function PublicLanding() {
 
           <div className={`${CONTAINER} relative grid items-start gap-14 py-[104px] lg:grid-cols-2`}>
             <Reveal className="flex flex-col gap-6">
-              <span className={`${EYEBROW} text-sky-soft`}>Заявка на пилот</span>
+              <span className={`${EYEBROW} text-sky-soft`}>Заявка на курс</span>
               <h2 className="text-[clamp(40px,5vw,68px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
                 Возьмись за нить.
               </h2>
               <p className="max-w-[26em] text-[19px] leading-[1.6] text-[#e8eeff]">
-                Пять мест в пилоте для инженеров. Каждую заявку читаем вручную, автоматически никого не
-                зачисляем. Если тебя выберут, доступ придёт на указанный email.
+                Выбери курс и расскажи, с какой задачей приходишь. После зачисления пришлём ссылку на email.
               </p>
               <ul className="flex flex-col gap-2 font-mono text-sm text-sky-soft">
                 <li>— бесплатно</li>
-                <li>— 5–7 недель, старт в декабре 2026</li>
+                <li>— пять модулей в своём темпе</li>
                 <li>— подписки на AI-инструменты оплачиваешь сам</li>
               </ul>
 
               <div id="signin" className="kg-anchor mt-6 flex flex-col gap-3 border-t border-white/30 pt-7">
                 <p className="max-w-[30em] text-[15px] text-[#e8eeff]">
-                  Уже в пилоте? Введи email — пришлём ссылку для входа. Войти может кто угодно, но материалы
-                  когорты видят только те, кого зачислили вручную.
+                  Уже учишься? Введи email, и мы пришлём ссылку на твою доску.
                 </p>
                 <form
                   action={async (formData) => {

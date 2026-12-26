@@ -7,7 +7,7 @@ import { log, maskEmail } from "./logger.ts";
 export type ApplyResult = { ok: true } | { ok: false; errors: ApplicationFieldErrors };
 
 export type ApplicationStore = {
-  findByEmail(email: string): Promise<unknown | null>;
+  findByEmailAndCourse(email: string, course: ApplicationInput["course"]): Promise<unknown | null>;
   create(data: ApplicationInput): Promise<void>;
 };
 
@@ -41,14 +41,9 @@ export async function processApplicationSubmission(
   const maskedEmail = maskEmail(result.value.email);
 
   try {
-    // Idempotent on email: a duplicate click or resubmit (e.g. a retried
-    // network request) should not pile up multiple rows for one applicant.
-    // This is deliberately not a production-grade anti-spam measure — just
-    // a single-row-per-email guard appropriate for a 5-10 person free
-    // pilot. (No DB-level unique constraint yet — see
-    // docs/production-readiness.md for why that's a follow-up, not part
-    // of this change.)
-    const existing = await store.findByEmail(result.value.email);
+    // One person can apply to several courses. Only a repeat for the same
+    // course is a duplicate. Concurrent requests can still race here.
+    const existing = await store.findByEmailAndCourse(result.value.email, result.value.course);
     if (existing) {
       log({
         level: "info",
