@@ -1,103 +1,164 @@
 import Link from "next/link";
+import { ArrowUpRight, BarChart3, ChevronDown } from "lucide-react";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
-import { WorkspaceShell } from "@/components/WorkspaceShell";
 import { COURSE_KEYS, COURSES } from "@/content/course-catalog";
+import { COURSE_LIST } from "@/content/course-list";
 import { FUNNEL_EVENTS, FUNNEL_EVENT_LABEL, funnelDay, summarizeFunnel } from "@/lib/funnel";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { PageTitle, SectionTitle } from "@/components/admin/SchoolUI";
+import css from "@/components/admin/School.module.css";
 
-const DAYS = 30;
-
-/** Totals for the last DAYS days and for all time. Kept out of the component: it reads the clock. */
-async function loadFunnel() {
-  const since = funnelDay(new Date(Date.now() - (DAYS - 1) * 24 * 60 * 60 * 1000));
-  const [recent, allTime] = await Promise.all([
-    prisma.funnelCount.groupBy({
-      by: ["course", "moduleNumber", "event"],
-      where: { day: { gte: since } },
-      _sum: { count: true },
-    }),
-    prisma.funnelCount.groupBy({ by: ["course", "moduleNumber", "event"], _sum: { count: true } }),
-  ]);
-  return { recent, allTime };
+function periodStart(period: "all" | "7" | "30") {
+  return period === "all" ? null : funnelDay(new Date(Date.now() - (Number(period) - 1) * 86400000));
 }
 
-export default async function AnalyticsPage() {
-  const session = await requireAdmin();
-
-  const { recent, allTime } = await loadFunnel();
-  const toRows = (groups: typeof recent) =>
-    groups.map((g) => ({ course: g.course, moduleNumber: g.moduleNumber, event: g.event, count: g._sum.count ?? 0 }));
-
-  const periods = [
-    { title: `За ${DAYS} дней`, rows: toRows(recent) },
-    { title: "За всё время", rows: toRows(allTime) },
-  ];
-
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+  const session = await requireAdmin("/admin/analytics");
+  const query = await searchParams;
+  const period = query.period === "all" || query.period === "7" ? query.period : "30";
+  const since = periodStart(period);
+  const [events, applications] = await Promise.all([
+    prisma.funnelCount.groupBy({
+      by: ["course", "moduleNumber", "event"],
+      where: since ? { day: { gte: since } } : undefined,
+      _sum: { count: true },
+    }),
+    prisma.application.groupBy({
+      by: ["course"],
+      where: since ? { createdAt: { gte: since } } : undefined,
+      _count: { _all: true },
+    }),
+  ]);
+  const rows = events.map((g) => ({
+    course: g.course,
+    moduleNumber: g.moduleNumber,
+    event: g.event,
+    count: g._sum.count ?? 0,
+  }));
+  const reports = COURSE_KEYS.map((key) => {
+    const track = COURSES[key];
+    const summary = summarizeFunnel(rows, key, track.publicModules);
+    return {
+      key,
+      track,
+      summary,
+      opens: summary.reduce((n, item) => n + item.counts.open, 0),
+      leads: applications.find((g) => g.course === key)?._count._all ?? 0,
+    };
+  });
+  const highest = Math.max(1, ...reports.map((r) => r.opens));
+  const total = reports.reduce((n, r) => n + r.opens, 0);
   return (
-    <WorkspaceShell active="admin" email={session.user.email ?? ""} canAccessStudio canReviewSubmissions>
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-10">
-        <div>
-          <Link href="/admin" className="text-sm text-graphite-muted underline">
-            ← Admin
-          </Link>
-          <h1 className="mt-3 text-2xl font-semibold">Воронка открытых модулей</h1>
-          <p className="mt-2 max-w-[70ch] text-sm text-graphite-muted">
-            Считаются события, а не люди: один браузер отправляет каждое событие модуля один раз. Никаких
-            идентификаторов, cookie и IP не хранится, поэтому уникальных посетителей здесь нет. Учитываются только
-            публичные страницы курсов, кабинет участников не считается.
-          </p>
+    <AdminShell active="analytics" email={session.user.email ?? ""}>
+      <PageTitle
+        title="Аналитика школы"
+        lead="События в открытых уроках и заявки за тот же период. Дни отсчитываются с полуночи по UTC."
+      >
+        <nav className={css.tabbar} aria-label="Период">
+          {[
+            ["7", "7 дней"],
+            ["30", "30 дней"],
+            ["all", "Всё время"],
+          ].map(([id, label]) => (
+            <Link href={"/admin/analytics?period=" + id} key={id} aria-current={period === id ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </PageTitle>
+      <section className={css.panel + " " + css.stack}>
+        <SectionTitle icon={BarChart3}>Интерес к программам</SectionTitle>
+        <div className={css.tight}>
+          <span className={css.badge}>Открытия · {total}</span>
+          <span className={css.positive}>Заявки · {reports.reduce((n, r) => n + r.leads, 0)}</span>
         </div>
-
-        {COURSE_KEYS.map((key) => {
-          const course = COURSES[key];
-          const modules = course.publicModules;
-          return (
-            <section key={key} className="flex flex-col gap-5">
-              <h2 className="text-lg font-semibold">{course.title}</h2>
-              {periods.map((period) => {
-                const summary = summarizeFunnel(period.rows, key, modules);
-                return (
-                  <div key={period.title} className="overflow-x-auto rounded-[18px] border border-hairline bg-white">
-                    <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-                      <caption className="px-4 pt-4 text-left font-mono text-xs uppercase tracking-[0.08em] text-graphite-muted">
-                        {period.title}
-                      </caption>
-                      <thead>
-                        <tr className="text-graphite-muted">
-                          <th scope="col" className="px-4 py-3 font-normal">Модуль</th>
-                          {FUNNEL_EVENTS.map((event) => (
-                            <th key={event} scope="col" className="px-4 py-3 font-normal">
-                              {FUNNEL_EVENT_LABEL[event]}
-                            </th>
-                          ))}
-                          <th scope="col" className="px-4 py-3 font-normal">До артефакта</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {summary.map((m) => (
-                          <tr key={m.moduleNumber} className="border-t border-hairline">
-                            <th scope="row" className="px-4 py-3 font-medium">
-                              0{m.moduleNumber} · {course.modules.find((x) => x.number === m.moduleNumber)?.shortTitle}
-                            </th>
-                            {FUNNEL_EVENTS.map((event) => (
-                              <td key={event} className="px-4 py-3 tabular-nums">
-                                {m.counts[event]}
-                              </td>
-                            ))}
-                            <td className="px-4 py-3 font-medium tabular-nums">
-                              {m.reachedArtifactPct === null ? "—" : `${m.reachedArtifactPct}%`}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                );
-              })}
-            </section>
-          );
-        })}
-      </div>
-    </WorkspaceShell>
+        <ul className="divide-y divide-slate-100">
+          {reports.map(({ key, track, opens, leads }) => (
+            <li key={key} data-academy={COURSE_LIST[key].art}>
+              <a
+                href={"#report-" + key}
+                className="grid min-w-0 items-center gap-2 py-4 sm:grid-cols-[180px_minmax(0,1fr)_100px] sm:gap-5"
+              >
+                <span className="text-[15px] font-semibold hover:text-signal">{track.title}</span>
+                <span className={css.tight + " !flex-nowrap"}>
+                  <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                    <span
+                      style={{ width: (100 * opens) / highest + "%" }}
+                      className="block h-full rounded-full bg-signal"
+                    />
+                  </span>
+                  <b className="min-w-8 text-right tabular-nums">
+                    <span className="sr-only">Открытия </span>
+                    {opens}
+                  </b>
+                </span>
+                <span className={css.muted + " sm:text-right"}>Заявки · {leads}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className={css.help}>
+          Открытия отражают события. Один человек может заниматься на нескольких устройствах. Кабинет и предпросмотр
+          администратора исключены. Заявку можно подать и без открытия урока.
+        </p>
+      </section>
+      <SectionTitle>Воронка открытых модулей</SectionTitle>
+      {reports.map(({ track, key, summary }) => (
+        <section key={key} className={css.panel + " " + css.stack} id={"report-" + key}>
+          <SectionTitle
+            action={
+              <Link className={css.textLink} href={track.path}>
+                Программа <ArrowUpRight size={15} />
+              </Link>
+            }
+          >
+            {track.title}
+          </SectionTitle>
+          <div className={css.grid}>
+            {summary.map((m) => {
+              const peak = Math.max(1, ...Object.values(m.counts));
+              return (
+                <div data-academy={COURSE_LIST[key].art} className={css.flat} key={m.moduleNumber}>
+                  <h3 className="mb-4">
+                    0{m.moduleNumber} · {track.modules.find((x) => x.number === m.moduleNumber)?.shortTitle}
+                  </h3>
+                  <ul className="grid gap-3">
+                    {FUNNEL_EVENTS.map((e) => (
+                      <li key={e}>
+                        <div className={css.line + " !flex-nowrap text-sm"}>
+                          <span className={css.muted}>{FUNNEL_EVENT_LABEL[e]}</span>
+                          <span className="font-semibold tabular-nums">{m.counts[e]}</span>
+                        </div>
+                        <div className="mt-1 h-1.5 rounded-full bg-slate-200" aria-hidden="true">
+                          <div
+                            className="h-full rounded-full bg-signal"
+                            style={{ width: (100 * m.counts[e]) / peak + "%" }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 text-sm font-semibold text-sky-deep">
+                    Артефакты к открытиям · {m.reachedArtifactPct === null ? "—" : m.reachedArtifactPct + "%"}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <details className={css.details}>
+        <summary>
+          <ChevronDown size={16} />
+          Как читать показатели
+        </summary>
+        <p className={css.help}>
+          Браузер запоминает отправленные события модуля. В отчёте нет персональных идентификаторов. Если человек открыл
+          урок раньше выбранного периода и дошёл до артефакта позже, отношение может превысить 100%. Прочерк означает,
+          что открытий за период не было.
+        </p>
+      </details>
+    </AdminShell>
   );
 }

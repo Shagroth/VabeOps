@@ -6,10 +6,11 @@ const COLUMNS = [
   {
     title: "Школа",
     links: [
-      { href: "/#courses", label: "Курсы" },
-      { href: "/#program", label: "Программа" },
-      { href: "/#faq", label: "Вопросы" },
-      { href: "/#apply", label: "Подать заявку" },
+      { href: "/learn", label: "Все направления" },
+      { href: "/teams", label: "Для команд и HR" },
+      { href: "/learn#program", label: "Подобрать курс" },
+      { href: "/learn#faq", label: "Вопросы" },
+      { href: "/apply", label: "Подать заявку" },
     ],
   },
   {
@@ -17,6 +18,10 @@ const COLUMNS = [
     links: [
       { href: "/demo-course", label: "KiteGrip for Engineers" },
       { href: "/first-flight", label: "First Flight" },
+      { href: "/learn/ai-design", label: "KiteGrip for Designers" },
+      { href: "/learn/ai-engineering", label: "AI Engineering" },
+      { href: "/learn/rag-engineering", label: "RAG Engineering" },
+      { href: "/learn/production-agents", label: "Production AI Agents" },
       { href: "/courses", label: "Мини-курсы" },
       { href: "/journal", label: "Журнал" },
       { href: "/signals", label: "Signals" },
@@ -29,7 +34,7 @@ const COLUMNS = [
     links: [
       ...(SHOW_AUTHORS ? [{ href: "/authors", label: "Авторы" }] : []),
       { href: "/privacy", label: "Политика данных" },
-      { href: "/#signin", label: "Войти" },
+      { href: "/login", label: "Войти" },
     ],
   },
 ];

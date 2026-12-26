@@ -62,6 +62,7 @@ export function FlowShell({
   maxStepReached,
   finished,
   topNote,
+  cards,
   canAdvance,
   onGoTo,
   onBack,
@@ -77,6 +78,7 @@ export function FlowShell({
   maxStepReached: number;
   finished: boolean;
   topNote: string;
+  cards?: ReactNode;
   canAdvance: boolean;
   onGoTo: (index: number) => void;
   onBack: () => void;
@@ -89,11 +91,11 @@ export function FlowShell({
   const done = finished ? steps.length : maxStepReached;
 
   return (
-    <div className="overflow-clip rounded-[28px] border border-hairline bg-white">
-      <div className="grid min-h-[760px] min-w-0 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="min-w-0 bg-ink text-ink-foreground">
-          <div className="lg:sticky lg:top-[100px]">
-            <div className="p-6 pb-2 lg:p-8 lg:pb-4">
+    <div className="@container/module overflow-clip rounded-[28px] border border-hairline bg-white">
+      <div className="grid min-h-[760px] min-w-0 @min-[935px]/module:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="min-w-0 [overflow-wrap:anywhere] bg-ink text-ink-foreground">
+          <div className="@min-[935px]/module:sticky @min-[935px]/module:top-[100px]">
+            <div className="p-6 pb-2 @min-[935px]/module:p-8 @min-[935px]/module:pb-4">
               <div className="flex items-center justify-between gap-4 font-mono text-[13px]">
                 <span className="uppercase tracking-[0.08em] text-system">{eyebrow}</span>
                 <span className="text-ink-muted" aria-label={`Пройдено шагов: ${done} из ${steps.length}`}>
@@ -104,23 +106,29 @@ export function FlowShell({
               <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{note}</p>
             </div>
 
-            <nav className="px-4 py-4 lg:px-6 lg:pb-6" aria-label="Навигация по модулю">
-              <ol className="flex items-center lg:block">
+            <nav
+              className="px-4 py-4 @min-[935px]/module:px-6 @min-[935px]/module:pb-6"
+              aria-label="Навигация по модулю"
+            >
+              <ol className="flex items-center justify-between @min-[935px]/module:block">
                 {steps.map((item, index) => {
                   const active = index === step;
                   const reachable = index <= maxStepReached;
                   const passed = index < maxStepReached || finished;
                   const state = active ? "текущий шаг" : passed ? "пройден" : reachable ? "открыт" : "ещё закрыт";
                   return (
-                    <li key={item.id} className="relative flex flex-1 items-center last:flex-none lg:block">
+                    <li
+                      key={item.id}
+                      className="relative flex flex-1 items-center last:flex-none @min-[935px]/module:block"
+                    >
                       <button
                         type="button"
                         disabled={!reachable}
                         onClick={() => onGoTo(index)}
                         aria-current={active ? "step" : undefined}
                         aria-label={`${item.index}. ${item.label} — ${state}`}
-                        className={`group relative z-[1] flex min-h-11 min-w-11 items-center justify-center gap-3.5 rounded-2xl text-left transition-colors lg:w-full lg:items-start lg:justify-start lg:px-2 lg:py-2.5 ${
-                          reachable && !active ? "lg:hover:bg-ink-raised" : ""
+                        className={`group relative z-[1] flex min-h-11 min-w-0 items-center justify-center gap-3.5 @min-[935px]/module:min-w-11 rounded-2xl text-left transition-colors @min-[935px]/module:w-full @min-[935px]/module:items-start @min-[935px]/module:justify-start @min-[935px]/module:px-2 @min-[935px]/module:py-2.5 ${
+                          reachable && !active ? "@min-[935px]/module:hover:bg-ink-raised" : ""
                         } ${reachable ? "" : "cursor-not-allowed"}`}
                       >
                         <span
@@ -134,17 +142,21 @@ export function FlowShell({
                         >
                           {passed && !active ? "✓" : item.index}
                         </span>
-                        <span className="hidden lg:block">
-                          <span className={`block text-[15px] font-semibold leading-snug ${reachable ? "text-ink-foreground" : "text-ink-muted"}`}>
+                        <span className="hidden @min-[935px]/module:block">
+                          <span
+                            className={`block text-[15px] font-semibold leading-snug ${reachable ? "text-ink-foreground" : "text-ink-muted"}`}
+                          >
                             {item.label}
                           </span>
-                          <span className="mt-0.5 block text-[13px] leading-snug text-ink-muted">{item.short}</span>
+                          {item.label !== item.short && (
+                            <span className="mt-0.5 block text-[13px] leading-snug text-ink-muted">{item.short}</span>
+                          )}
                         </span>
                       </button>
                       {index < last && (
                         <span
                           aria-hidden="true"
-                          className={`h-[2px] flex-1 transition-colors duration-500 lg:absolute lg:bottom-[-10px] lg:left-[21px] lg:top-[38px] lg:h-auto lg:w-[2px] lg:flex-none ${
+                          className={`h-[2px] flex-1 transition-colors duration-500 @min-[935px]/module:absolute @min-[935px]/module:bottom-[-10px] @min-[935px]/module:left-[21px] @min-[935px]/module:top-[38px] @min-[935px]/module:h-auto @min-[935px]/module:w-[2px] @min-[935px]/module:flex-none ${
                             index < maxStepReached || finished ? "bg-string" : "bg-ink-line"
                           }`}
                         />
@@ -153,13 +165,13 @@ export function FlowShell({
                   );
                 })}
               </ol>
-              <p className="mt-3 px-2 text-[15px] lg:hidden">
+              <p className="mt-3 px-2 text-[15px] @min-[935px]/module:hidden">
                 <span className="font-semibold">{current.label}.</span>{" "}
                 <span className="text-ink-muted">{current.short}</span>
               </p>
             </nav>
 
-            <div className="hidden border-t border-ink-line px-8 py-5 lg:block">
+            <div className="hidden border-t border-ink-line px-8 py-5 @min-[935px]/module:block">
               <button
                 type="button"
                 onClick={onReset}
@@ -172,25 +184,33 @@ export function FlowShell({
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <div className="flex min-h-14 items-center justify-between gap-4 border-b border-hairline px-5 sm:px-8 xl:px-12">
-            <span className="font-mono text-[13px] text-graphite-muted">{topNote}</span>
+          <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 border-b border-hairline px-4 py-2 sm:px-8 @min-[1120px]/module:px-12">
+            <span className="mr-auto font-mono text-[13px] text-graphite-muted">{topNote}</span>
+            {cards}
             <button
               type="button"
               onClick={onReset}
-              className="min-h-11 font-mono text-[13px] text-graphite-muted underline underline-offset-4 lg:hidden"
+              className="min-h-11 font-mono text-[13px] text-graphite-muted underline underline-offset-4 @min-[935px]/module:hidden"
             >
               Сбросить
             </button>
           </div>
 
-          <div className="flex-1 px-5 py-10 sm:px-8 sm:py-12 xl:px-12 xl:py-14">
-            <div key={current.id} className="kg-rise mx-auto max-w-[920px]">
+          <div className="min-w-0 flex-1 px-3.5 py-10 [overflow-wrap:anywhere] sm:px-8 sm:py-12 @min-[1120px]/module:px-12 @min-[1120px]/module:py-14">
+            <div key={current.id} className="@container/content kg-rise mx-auto max-w-[920px]">
               {children}
             </div>
           </div>
 
-          <footer className="border-t border-hairline px-5 py-5 sm:px-8 xl:px-12">
-            <div className="mx-auto flex max-w-[920px] items-center justify-between gap-4">
+          <footer className="border-t border-hairline px-4 py-5 sm:px-8 @min-[1120px]/module:px-12">
+            {!canAdvance && step < last && (
+              <p className="mx-auto mb-4 max-w-[920px] text-sm text-graphite-muted">
+                {current.id === "lab"
+                  ? "Заполни все поля лаборатории, чтобы собрать результат."
+                  : "Выбери верный ответ, чтобы продолжить. Можно попробовать несколько раз."}
+              </p>
+            )}
+            <div className="mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-2 max-sm:[&>button]:px-3 max-sm:[&>button]:text-sm">
               <button type="button" onClick={onBack} disabled={step === 0} className={BTN.outline}>
                 <span aria-hidden="true">←</span> Назад
               </button>
@@ -236,7 +256,7 @@ export function Lesson({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="mt-4 max-w-[20ch] text-[clamp(30px,3.6vw,48px)] font-extrabold leading-[1.02] tracking-[-0.035em]"
+        className="mt-4 max-w-[24ch] scroll-mt-28 text-[clamp(26px,5.7cqi,43px)] font-extrabold leading-[1.02] tracking-[-0.035em]"
       >
         {title}
       </h2>
@@ -319,7 +339,9 @@ export function Feedback({
       role="status"
       className={`kg-rise mt-5 rounded-[18px] p-5 leading-relaxed ${good ? "bg-sky-tint" : "border border-hairline-strong bg-paper"}`}
     >
-      <span className={`mb-1.5 block font-mono text-[13px] uppercase tracking-[0.08em] ${good ? "text-sky-deep" : "text-danger"}`}>
+      <span
+        className={`mb-1.5 block font-mono text-[13px] uppercase tracking-[0.08em] ${good ? "text-sky-deep" : "text-danger"}`}
+      >
         {good ? goodLabel : retryLabel}
       </span>
       {children}
@@ -355,7 +377,7 @@ export function FileCard({
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <div className="flex items-center justify-between gap-4 py-5 pr-6 font-mono text-[13px]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-5 pr-6 font-mono text-[13px] [overflow-wrap:anywhere]">
         <span className="text-system">{name}</span>
         {status && <span className="rounded-full border border-ink-line px-3 py-1 text-ink-muted">{status}</span>}
       </div>
@@ -387,7 +409,7 @@ export function LabField({
         <span
           className={`rounded-full px-3 py-1 font-mono text-xs ${ready ? "bg-sky-tint text-sky-deep" : "bg-paper-deep text-graphite-muted"}`}
         >
-          {ready ? "готово" : "нужно заполнить"}
+          {ready ? "готово" : value.trim() ? `ещё ${12 - value.trim().length} симв.` : "от 12 символов"}
         </span>
       </span>
       <span className="mt-1.5 block text-[15px] leading-relaxed text-graphite-soft">{prompt}</span>
@@ -404,7 +426,10 @@ export function LabField({
 
 export function LabProgress({ label, done, total }: { label: string; done: number; total: number }) {
   return (
-    <div className="mt-5 flex min-h-14 items-center justify-between rounded-full bg-ink px-6 text-ink-foreground" role="status">
+    <div
+      className="mt-5 flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-2xl bg-ink px-5 py-3 text-ink-foreground"
+      role="status"
+    >
       <span className="font-semibold">{label}</span>
       <span className="font-mono text-system">
         {done} / {total}
@@ -413,7 +438,17 @@ export function LabProgress({ label, done, total }: { label: string; done: numbe
   );
 }
 
-export function StarterCase({ title, text, action, onClick }: { title: string; text: string; action: string; onClick: () => void }) {
+export function StarterCase({
+  title,
+  text,
+  action,
+  onClick,
+}: {
+  title: string;
+  text: string;
+  action: string;
+  onClick: () => void;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-sky-tint p-6">
       <div>
@@ -433,7 +468,14 @@ export function Checklist({ items }: { items: readonly string[] }) {
       {items.map((item) => (
         <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-graphite-soft">
           <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-5 w-5 flex-none text-signal">
-            <path d="M4 10.5 8.2 14.5 16 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M4 10.5 8.2 14.5 16 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           {item}
         </li>

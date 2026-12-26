@@ -45,16 +45,16 @@ const securityHeaders = [
   // app, so this is safe to send unconditionally once in production —
   // but only once, deliberately not with `preload` (that's a one-way,
   // browser-list-wide commitment we shouldn't make from a config file).
-  ...(isProd
-    ? [{ key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" }]
-    : []),
+  ...(isProd ? [{ key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" }] : []),
 ];
 
 const nextConfig: NextConfig = {
   /* config options here */
   turbopack: {
     rules: {
-      "*.css": {
+      // Keep *.module.css on Turbopack's native scoped CSS pipeline.
+      // Rewriting those files as plain CSS leaked selectors into lesson UIs.
+      "globals.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

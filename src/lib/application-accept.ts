@@ -7,8 +7,7 @@
 export type AcceptProblem = "level" | "cohort" | "mail";
 
 export type AcceptPlan =
-  | { ok: true; level: "NOVICE" | "STRONG"; cohortId: string }
-  | { ok: false; problem: Exclude<AcceptProblem, "mail"> };
+  { ok: true; level: "NOVICE" | "STRONG"; cohortId: string } | { ok: false; problem: Exclude<AcceptProblem, "mail"> };
 
 /**
  * @param cohorts cohorts of the application's course, newest first.
@@ -29,11 +28,11 @@ export function planAcceptance(
 export function acceptProblemMessage(problem: string, courseTitle: string): string | null {
   switch (problem) {
     case "cohort":
-      return `Нет потока курса «${courseTitle}». Создай его в разделе «Админка» → «Новая когорта», потом вернись и выдай доступ.`;
+      return `Нет потока курса «${courseTitle}». Создай поток и вернись к заявке.`;
     case "level":
       return "Выбери уровень (новичок или уверенный) и нажми ещё раз.";
     case "mail":
-      return "Доступ выдан, но письмо со ссылкой на вход не отправилось. Человек может войти сам: на странице входа ввести свою почту.";
+      return "Доступ выдан, но письмо со ссылкой на вход не отправилось. Участник может запросить ссылку на странице входа.";
     default:
       return null;
   }

@@ -11,7 +11,7 @@ test("parseFunnelHit accepts only known course, module 1..5 and event", () => {
   for (const bad of [
     null,
     "open",
-    { course: "DESIGNERS", moduleNumber: 1, event: "open" },
+    { course: "UNLISTED", moduleNumber: 1, event: "open" },
     { course: "ENGINEERS", moduleNumber: 0, event: "open" },
     { course: "ENGINEERS", moduleNumber: 6, event: "open" },
     { course: "ENGINEERS", moduleNumber: "1", event: "open" },

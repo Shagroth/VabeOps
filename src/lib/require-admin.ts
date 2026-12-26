@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/require-role";
 
-export async function requireAdmin() {
-  return requireRole(["ADMIN"]);
+export async function requireAdmin(destination?: string) {
+  return requireRole(["ADMIN"], destination);
 }

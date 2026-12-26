@@ -1,12 +1,12 @@
+import { Notebook } from "@/components/academy/Notebook";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { KiteGripMark } from "@/components/brand/KiteGripMark";
-import { PROGRAM_AUTHOR, formatMinutes } from "@/content/demo-course-program";
-import { SHOW_AUTHORS } from "@/content/authors";
+import Image from "next/image";
+import { ArrowDown, BookOpen, ChevronLeft, ChevronRight, Clock3, NotebookPen } from "lucide-react";
+import { courseImage, COURSE_LIST, type CourseKey } from "@/content/course-list";
+import { formatMinutes } from "@/content/demo-course-program";
 
-const step = (i: number) => ({ "--i": i }) as CSSProperties;
-
-type ModuleHeroProps = {
+type Props = {
+  courseKey: CourseKey;
   number: number;
   eyebrow: string;
   title: string;
@@ -14,89 +14,121 @@ type ModuleHeroProps = {
   result: string;
   guidedMinutes: [number, number];
   practiceMinutes: [number, number];
-  /**
-   * public — open demo module; locked — public teaser of a participants-only
-   * module (no homework anchor); workspace — rendered inside the cohort
-   * workspace, navigation points back into /modules.
-   */
-  mode?: "public" | "locked" | "workspace";
-  overviewHref?: string;
-  overviewLabel?: string;
-  /** Explicit neighbours. `undefined` falls back to /demo-course/N±1, `null` hides the link. */
-  prevHref?: string | null;
-  nextHref?: string | null;
+  mode: "public" | "locked" | "workspace";
+  overviewHref: string;
+  overviewLabel: string;
+  prevHref: string | null;
+  nextHref: string | null;
 };
 
-export function ModuleHero({
-  number,
-  eyebrow,
-  title,
-  dek,
-  result,
-  guidedMinutes,
-  practiceMinutes,
-  mode = "public",
-  overviewHref = "/demo-course",
-  overviewLabel = "← Вся программа",
-  prevHref,
-  nextHref,
-}: ModuleHeroProps) {
-  const prev = prevHref !== undefined ? prevHref : number > 1 ? `/demo-course/${number - 1}` : null;
-  const next = nextHref !== undefined ? nextHref : number < 5 ? `/demo-course/${number + 1}` : null;
-  const accessTag = mode === "public" ? "без регистрации" : mode === "locked" ? "для участников курса" : "твоя неделя";
-  const pill = "kg-btn inline-flex min-h-11 items-center rounded-full border-[1.5px] border-graphite px-4 font-mono text-[13px] hover:bg-ink hover:text-ink-foreground";
-  const facts = [`${formatMinutes(guidedMinutes)} в интерфейсе`, `${formatMinutes(practiceMinutes)} практика`, accessTag];
+export function ModuleHero(props: Props) {
+  const {
+    number,
+    courseKey,
+    eyebrow,
+    title,
+    dek,
+    result,
+    guidedMinutes,
+    practiceMinutes,
+    mode,
+    overviewHref,
+    overviewLabel,
+    prevHref,
+    nextHref,
+  } = props;
+  const privatePage = mode === "workspace";
+  const locked = mode === "locked";
+  const pill =
+    "inline-flex min-h-10 min-w-14 items-center justify-center gap-1 rounded-xl border border-hairline-strong bg-white px-3 text-sm font-semibold hover:border-signal hover:text-signal";
   return (
-    <section className="bg-paper text-graphite">
+    <section className={privatePage ? "bg-white" : "bg-paper"}>
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <nav aria-label="Навигация по программе" className="flex flex-wrap items-center justify-between gap-4 pt-6">
-          <Link href={overviewHref} className="kg-link inline-flex min-h-11 items-center font-mono text-[13px] text-graphite-muted hover:text-graphite">
+        <nav aria-label="Навигация по программе" className="flex flex-wrap items-center justify-between gap-3 pt-5">
+          <Link
+            href={overviewHref}
+            className="kg-link inline-flex min-h-10 items-center text-[15px] font-semibold text-signal"
+          >
             {overviewLabel}
           </Link>
           <div className="flex gap-2">
-            {prev && <Link href={prev} aria-label={`Предыдущий модуль, 0${number - 1}`} className={pill}>← 0{number - 1}</Link>}
-            {next && <Link href={next} aria-label={`Следующий модуль, 0${number + 1}`} className={pill}>0{number + 1} →</Link>}
+            {prevHref && (
+              <Link href={prevHref} prefetch={false} aria-label={`Предыдущий модуль, 0${number - 1}`} className={pill}>
+                <ChevronLeft size={15} />0{number - 1}
+              </Link>
+            )}
+            {nextHref && (
+              <Link href={nextHref} prefetch={false} aria-label={`Следующий модуль, 0${number + 1}`} className={pill}>
+                0{number + 1}
+                <ChevronRight size={15} />
+              </Link>
+            )}
           </div>
         </nav>
-
-        <div className="grid items-end gap-12 pb-14 pt-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:pb-20 lg:pt-14">
-          <div className="flex flex-col gap-7">
-            <span className="kg-rise font-mono text-sm uppercase tracking-[0.1em] text-graphite-muted" style={step(0)}>{eyebrow}</span>
-            <h1 className="max-w-[14ch] text-[clamp(40px,5.8vw,80px)] font-extrabold leading-[0.97] tracking-[-0.04em]">
-              <span className="kg-line" style={step(0)}><span>{title}</span></span>
+        <div
+          className={
+            "grid min-w-0 items-center gap-7 pb-9 pt-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-11 " +
+            (privatePage ? "" : "lg:pb-12 lg:pt-10")
+          }
+        >
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-graphite-muted">
+              <span className="rounded-full bg-sky-tint px-3 py-1.5 font-semibold text-sky-deep">
+                {privatePage ? "В кабинете" : locked ? "Для участников" : "Без регистрации"}
+              </span>
+              <span>{eyebrow}</span>
+            </div>
+            <h1
+              className={
+                "mt-4 max-w-[28ch] font-extrabold leading-[1.06] tracking-[-0.04em] " +
+                (privatePage ? "text-[clamp(30px,3vw,44px)]" : "text-[clamp(33px,4.2vw,58px)]")
+              }
+            >
+              {title}
             </h1>
-            <p className="kg-rise max-w-[34em] text-[19px] leading-[1.6] text-graphite-soft" style={step(2)}>{dek}</p>
-            <div className="kg-rise flex flex-wrap items-center gap-2" style={step(3)}>
-              <ul className="contents">
-                {facts.map((item) => (
-                  <li key={item} className="rounded-full border border-hairline-strong px-3.5 py-2 font-mono text-[13px] text-graphite-muted">{item}</li>
-                ))}
-              </ul>
-              {mode !== "locked" && (
-                <a href="#homework" className="kg-btn inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-5 text-[15px] font-semibold text-signal-ink hover:bg-sky-deep">
-                  Домашняя работа <span aria-hidden="true">↓</span>
+            <p className="mt-5 max-w-[55ch] text-[17px] leading-relaxed text-graphite-soft">{dek}</p>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-graphite-muted">
+              <span className="flex items-center gap-2">
+                <Clock3 size={16} />
+                {formatMinutes(guidedMinutes)} на уроки
+              </span>
+              <span className="flex items-center gap-2">
+                <NotebookPen size={16} />
+                {formatMinutes(practiceMinutes)} на практику
+              </span>
+            </div>
+            {!locked && (
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <a
+                  href="#lesson"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-signal px-5 text-[15px] font-semibold text-white hover:bg-sky-deep"
+                >
+                  <BookOpen size={17} />К уроку
                 </a>
-              )}
-            </div>
-          </div>
-
-          <aside className="kg-rise relative overflow-hidden rounded-[32px] bg-sky-tint p-7 sm:p-9" style={step(2)}>
-            <KiteGripMark variant="compact" className="kg-float absolute right-7 top-7 h-24 w-auto sm:right-9" />
-            <span className="font-mono text-sm uppercase tracking-[0.1em] text-sky-deep">Унесёшь с собой</span>
-            <p className="mt-4 max-w-[18em] pr-12 text-[23px] font-bold leading-tight tracking-[-0.015em]">{result}.</p>
-            <p className="mt-4 max-w-[30em] text-[15px] leading-relaxed text-graphite-soft">
-              {mode === "locked" ? "Модуль открывается после зачисления в личном кабинете." : "Скопируй в задачу, скачай как Markdown и проверь на живой работе."}
-            </p>
-            {SHOW_AUTHORS && (
-            <div className="mt-7 flex items-center gap-3.5 border-t border-[#c9d6f4] pt-6">
-              <span aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-ink font-mono text-[13px] text-ink-foreground">{PROGRAM_AUTHOR.initials}</span>
-              <div>
-                <p className="font-semibold leading-snug">{PROGRAM_AUTHOR.name}</p>
-                <p className="text-[15px] text-graphite-soft">{PROGRAM_AUTHOR.role}</p>
+                <a
+                  href="#homework"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-hairline-strong bg-white px-5 text-[15px] font-semibold text-graphite hover:border-signal"
+                >
+                  Домашняя работа <ArrowDown size={15} />
+                </a>
               </div>
-            </div>
             )}
-            <p className="mt-5 text-[13px] leading-relaxed text-graphite-muted">Учебные кейсы вымышлены, инженерные проблемы — до обидного настоящие. Время указано ориентировочно.</p>
+          </div>
+          <aside className="min-w-0 overflow-hidden rounded-[22px] bg-sky-tint">
+            <Image
+              src={courseImage(courseKey)}
+              width={1672}
+              height={941}
+              sizes="(max-width:1023px) 90vw, 445px"
+              alt={COURSE_LIST[courseKey].illustration}
+              className={privatePage ? "hidden h-auto w-full lg:block" : "h-auto w-full"}
+              loading="eager"
+            />
+            <div className="p-5 sm:p-6">
+              <span className="text-[13px] font-semibold uppercase tracking-wider text-sky-deep">Результат модуля</span>
+              <p className="mt-2 text-lg font-bold leading-snug tracking-tight first-letter:uppercase">{result}</p>
+              {!locked && <Notebook course={courseKey} start={number} compact />}
+            </div>
           </aside>
         </div>
       </div>

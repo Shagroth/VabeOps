@@ -1,10 +1,8 @@
 # Production runbook
 
-Operational reference for VabeOps during and after the December 2026
-pilot. Audience: whoever is on call — likely just the author, given the
-pilot's size. Pairs with `docs/production-readiness.md` (what changed and
-why) and `AGENTS.md` (hard safety boundaries for any future automated
-change).
+Operational reference for KiteGrip. For the current course catalogue,
+enrollment, notifications and certificates, see [Academy](academy.md).
+For the review client, see [MCP setup](reviewer.md).
 
 ## Deployment readiness checklist
 
@@ -100,6 +98,16 @@ fallback UI.
    printing its value in chat/logs/issues (see "never paste" below) —
    confirm it's set, don't confirm what it is.
 
+## Application notifications
+
+The application is committed before the email request. Use the missing
+notification filter at `/admin/applications?state=missing`. After identifying
+the cause, retry only pending records. The idempotency key is specific to
+the application. Check `/admin/settings#mail` for the masked destination
+and provider configuration. The optional manual test sends a separate
+message to the configured destination without creating an applicant.
+Provider acceptance alone cannot confirm inbox placement.
+
 ## Incident: email provider (Resend) failing
 
 Symptoms: `magic_link_send_failed` log events; pilot participants report
@@ -135,6 +143,13 @@ command (`npx prisma db push`).
    change itself, or handle the data migration deliberately.
 3. Until fixed, the previous deployment stays live — a failed pre-deploy
    step does not take the running app down.
+
+## Course key compatibility
+
+Migration 0009 adds four course keys. It preserves the existing keys and
+all student records. Once the new keys are in use, deploy a compatible
+application revision for recovery. An older Prisma client may reject
+rows containing new enum values. Preserve the enum and student records.
 
 ## Rolling back the web deployment
 

@@ -1,5 +1,9 @@
 "use client";
 
+import { Recall } from "@/components/academy/Recall";
+import type { RecallDeck } from "@/content/academy/recall/types";
+import { Workshop } from "@/components/academy/Workshop";
+import type { Workshop as Experiment } from "@/content/academy/sim";
 import { saveStep } from "@/app/modules/[id]/actions";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +12,23 @@ import { ENGINEER_ROLE_LABEL } from "@/content/engineer-roles";
 import { sendArtifactToSubmission, type WorkspaceFlowLinks } from "@/lib/artifact-bridge";
 import { useFunnel, type FunnelTarget } from "./useFunnel";
 import { LessonDiagramFigure } from "./LessonDiagram";
-import { BTN, CARD, Checklist, ChoiceButton, Feedback, FIELD, FileCard, FlowPlaceholder, FlowShell, LabField, LabProgress, Label, Lesson, Question, StarterCase } from "./flow-ui";
+import {
+  BTN,
+  CARD,
+  Checklist,
+  ChoiceButton,
+  Feedback,
+  FIELD,
+  FileCard,
+  FlowPlaceholder,
+  FlowShell,
+  LabField,
+  LabProgress,
+  Label,
+  Lesson,
+  Question,
+  StarterCase,
+} from "./flow-ui";
 
 type FlowState = {
   step: number;
@@ -17,6 +37,8 @@ type FlowState = {
   fields: Record<string, string>;
   reflection: string;
   finished: boolean;
+  observation?: string;
+  remembered: number[];
 };
 
 function storageKeyOf(module: PrototypeModule) {
@@ -31,35 +53,82 @@ function initialState(module: PrototypeModule): FlowState {
     fields: Object.fromEntries(module.labFields.map((field) => [field.key, ""])),
     reflection: "",
     finished: false,
+    remembered: [],
   };
 }
 
-function loadState(module: PrototypeModule, key:string): FlowState {
+function loadState(module: PrototypeModule, key: string): FlowState {
   const empty = initialState(module);
   if (typeof window === "undefined") return empty;
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return empty;
     const saved = JSON.parse(raw) as Partial<FlowState>;
-    const safeStep = Number.isInteger(saved.step) && (saved.step ?? 0) >= 0 && (saved.step ?? 0) < module.steps.length ? saved.step! : 0;
-    const safeMax = Number.isInteger(saved.maxStepReached) && (saved.maxStepReached ?? 0) >= safeStep && (saved.maxStepReached ?? 0) < module.steps.length ? saved.maxStepReached! : safeStep;
-    return { ...empty, ...saved, step: safeStep, maxStepReached: safeMax, answers: { ...empty.answers, ...saved.answers }, fields: { ...empty.fields, ...saved.fields } };
+    const records = (value: unknown): Record<string, string> =>
+      !value || typeof value !== "object"
+        ? {}
+        : Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === "string"));
+    const safeStep =
+      Number.isInteger(saved.step) && (saved.step ?? 0) >= 0 && (saved.step ?? 0) < module.steps.length
+        ? saved.step!
+        : 0;
+    const safeMax =
+      Number.isInteger(saved.maxStepReached) &&
+      (saved.maxStepReached ?? 0) >= safeStep &&
+      (saved.maxStepReached ?? 0) < module.steps.length
+        ? saved.maxStepReached!
+        : safeStep;
+    return {
+      ...empty,
+      finished: saved.finished === true,
+      reflection: typeof saved.reflection === "string" ? saved.reflection : "",
+      observation: typeof saved.observation === "string" ? saved.observation : undefined,
+      remembered: Array.isArray(saved.remembered)
+        ? saved.remembered.filter((k) => Number.isInteger(k) && k >= 0 && k < 4)
+        : [],
+      step: safeStep,
+      maxStepReached: safeMax,
+      answers: { ...empty.answers, ...records(saved.answers) },
+      fields: { ...empty.fields, ...records(saved.fields) },
+    };
   } catch {
     return empty;
   }
 }
 
-function formatArtifact(module: PrototypeModule, fields: Record<string, string>, reflection: string) {
-  const sections = module.labFields.map((field, index) => `## ${index + 1}. ${field.label}\n${fields[field.key] || "_Не заполнено_"}`).join("\n\n");
-  return `# ${module.artifactName}\n\nМодуль ${String(module.number).padStart(2, "0")}: ${module.title}\n\n${sections}\n\n## Следующий шаг\n${reflection || "_Не заполнено_"}\n`;
+function formatArtifact(
+  module: PrototypeModule,
+  fields: Record<string, string>,
+  reflection: string,
+  observation?: string,
+) {
+  const sections = module.labFields
+    .map((field, index) => `## ${index + 1}. ${field.label}\n${fields[field.key] || "_Не заполнено_"}`)
+    .join("\n\n");
+  return `# ${module.artifactName}\n\nМодуль ${String(module.number).padStart(2, "0")}: ${module.title}\n\n${sections}${observation ? `\n\n## Наблюдение из тренажёра\n${observation}` : ""}\n\n## Следующий шаг\n${reflection || "_Не заполнено_"}\n`;
 }
 
-export function PrototypeModuleFlow({ module, workspace, track, progress }: { progress?:{moduleId:string;enrollmentId:string;step?:number}; module: PrototypeModule; workspace?: WorkspaceFlowLinks; track?: FunnelTarget }) {
+export function PrototypeModuleFlow({
+  module,
+  workspace,
+  track,
+  progress,
+  experiment,
+  deck,
+}: {
+  deck?: RecallDeck;
+  experiment?: Experiment;
+  progress?: { moduleId: string; enrollmentId: string; step?: number };
+  module: PrototypeModule;
+  workspace?: WorkspaceFlowLinks;
+  track?: FunnelTarget;
+}) {
   const mark = useFunnel(track);
-  const storageKey=progress ? "kg:"+progress.enrollmentId+":"+progress.moduleId : storageKeyOf(module);
-  const moduleId=progress?.moduleId;
-  const initialStep=progress?.step;
+  const storageKey = progress ? "kg:" + progress.enrollmentId + ":" + progress.moduleId : storageKeyOf(module);
+  const moduleId = progress?.moduleId;
+  const initialStep = progress?.step;
   const [state, setState] = useState(() => initialState(module));
+  const [memoryOnly, setMemoryOnly] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -71,23 +140,30 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(() => {
-      const saved=loadState(module,storageKey);
-      if(initialStep!==undefined && initialStep>=0 && initialStep<module.steps.length)
-        return {...saved,step:initialStep,maxStepReached:Math.max(saved.maxStepReached,initialStep)};
+      const saved = loadState(module, storageKey);
+      if (initialStep !== undefined && initialStep >= 0 && initialStep < module.steps.length)
+        return { ...saved, step: initialStep, maxStepReached: Math.max(saved.maxStepReached, initialStep) };
       return saved;
     });
     setHydrated(true);
-  }, [module,storageKey,initialStep]);
+  }, [module, storageKey, initialStep]);
 
-  useEffect(()=>{
-    if(!hydrated || !moduleId) return;
-    const timer=setTimeout(()=>{ void saveStep(moduleId,state.step).catch(()=>{}); },350);
-    return ()=>clearTimeout(timer);
-  },[hydrated,moduleId,state.step]);
+  useEffect(() => {
+    if (!hydrated || !moduleId) return;
+    const timer = setTimeout(() => {
+      void saveStep(moduleId, state.step).catch(() => {});
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [hydrated, moduleId, state.step]);
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(storageKey, JSON.stringify(state));
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMemoryOnly(true);
+    }
   }, [hydrated, storageKey, state]);
 
   useEffect(() => {
@@ -109,17 +185,23 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
     if (state.finished) mark("finished");
   }, [hydrated, mark, labIndex, artifactIndex, state.maxStepReached, state.finished]);
 
-  const completedFields = module.labFields.filter((field) => (state.fields[field.key] ?? "").trim().length >= 12).length;
-  const artifact = useMemo(() => formatArtifact(module, state.fields, state.reflection), [module, state.fields, state.reflection]);
+  const completedFields = module.labFields.filter(
+    (field) => (state.fields[field.key] ?? "").trim().length >= 12,
+  ).length;
+  const artifact = useMemo(
+    () => formatArtifact(module, state.fields, state.reflection, state.observation),
+    [module, state.fields, state.reflection, state.observation],
+  );
   const current = module.steps[state.step];
   const answer = state.answers[current.id];
-  const canAdvance = state.step === labIndex
-    ? completedFields === module.labFields.length
-    : state.step === artifactIndex
-      ? false
-      : current.checkpoint
-        ? Boolean(answer)
-        : true;
+  const canAdvance =
+    state.step === labIndex
+      ? completedFields === module.labFields.length
+      : state.step === artifactIndex
+        ? false
+        : current.checkpoint
+          ? answer === current.checkpoint.correctId || state.maxStepReached > state.step
+          : true;
 
   function goTo(step: number) {
     if (step > state.maxStepReached) return;
@@ -128,7 +210,11 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
 
   function next() {
     const target = Math.min(state.step + 1, lastStep);
-    setState((currentState) => ({ ...currentState, step: target, maxStepReached: Math.max(currentState.maxStepReached, target) }));
+    setState((currentState) => ({
+      ...currentState,
+      step: target,
+      maxStepReached: Math.max(currentState.maxStepReached, target),
+    }));
   }
 
   function back() {
@@ -136,7 +222,13 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
   }
 
   function reset() {
-    window.localStorage.removeItem(storageKey);
+    if (!window.confirm("Сбросить шаги, карточки, конспект и черновик этого модуля? Отправленные работы сохранятся."))
+      return;
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      setMemoryOnly(true);
+    }
     setState(initialState(module));
     setCopyState("idle");
   }
@@ -159,21 +251,46 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
     anchor.download = module.artifactFile;
     anchor.click();
     mark("export");
-    URL.revokeObjectURL(href);
+    window.setTimeout(() => URL.revokeObjectURL(href), 2000);
   }
 
   if (!hydrated) return <FlowPlaceholder />;
+
+  const experimentPanel = experiment && (
+    <Workshop
+      experiment={experiment}
+      observation={state.observation}
+      onRecord={(observation) => setState((s) => ({ ...s, observation }))}
+    />
+  );
 
   return (
     <FlowShell
       eyebrow={`Модуль 0${module.number}`}
       title={module.title}
-      note={module.flowNote ?? `На выходе — ${module.artifactName}. Это не сувенир: он пойдёт прямо в работу.`}
+      note={
+        module.flowNote ?? `Результат модуля — ${module.artifactName}. Его можно скачать и проверить на своей задаче.`
+      }
       steps={module.steps}
       step={state.step}
       maxStepReached={state.maxStepReached}
       finished={state.finished}
-      topNote={`≈ ${current.minutes} мин · прогресс хранится в браузере`}
+      topNote={
+        memoryOnly
+          ? "Браузер не сохраняет черновик. Скачай результат перед выходом."
+          : `≈ ${current.minutes} мин · ${progress ? "шаг в кабинете, записи в браузере" : "записи в этом браузере"}`
+      }
+      cards={
+        deck && (
+          <Recall
+            deck={deck}
+            number={module.number}
+            file={module.artifactFile}
+            remembered={state.remembered}
+            onRemember={(remembered) => setState((s) => ({ ...s, remembered }))}
+          />
+        )
+      }
       canAdvance={canAdvance}
       onGoTo={goTo}
       onBack={back}
@@ -186,8 +303,22 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
           headingRef={heading}
           state={state}
           completed={completedFields}
-          onField={(key, value) => setState((currentState) => ({ ...currentState, fields: { ...currentState.fields, [key]: value } }))}
-          onExample={() => setState((currentState) => ({ ...currentState, fields: Object.fromEntries(module.labFields.map((field) => [field.key, field.example])) }))}
+          experimentPanel={experimentPanel}
+          onRemove={() => setState((s) => ({ ...s, observation: undefined }))}
+          onField={(key, value) =>
+            setState((currentState) => ({ ...currentState, fields: { ...currentState.fields, [key]: value } }))
+          }
+          onExample={() =>
+            setState((currentState) => ({
+              ...currentState,
+              fields: Object.fromEntries(
+                module.labFields.map((field) => [
+                  field.key,
+                  currentState.fields[field.key]?.trim() ? currentState.fields[field.key] : field.example,
+                ]),
+              ),
+            }))
+          }
         />
       ) : state.step === artifactIndex ? (
         <ArtifactLesson
@@ -201,13 +332,17 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
           onDownload={downloadArtifact}
           onFinish={() => setState((currentState) => ({ ...currentState, finished: true }))}
           workspace={workspace}
+          canSubmit={!!progress}
         />
       ) : (
         <ConceptLesson
           step={current}
+          experimentPanel={state.step === 0 ? experimentPanel : undefined}
           headingRef={heading}
           answer={answer}
-          onAnswer={(value) => setState((currentState) => ({ ...currentState, answers: { ...currentState.answers, [current.id]: value } }))}
+          onAnswer={(value) =>
+            setState((currentState) => ({ ...currentState, answers: { ...currentState.answers, [current.id]: value } }))
+          }
         />
       )}
     </FlowShell>
@@ -216,7 +351,19 @@ export function PrototypeModuleFlow({ module, workspace, track, progress }: { pr
 
 type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 
-function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: PrototypeStep; headingRef: HeadingRef; answer?: string; onAnswer: (value: string) => void }) {
+function ConceptLesson({
+  step,
+  headingRef,
+  answer,
+  onAnswer,
+  experimentPanel,
+}: {
+  experimentPanel?: React.ReactNode;
+  step: PrototypeStep;
+  headingRef: HeadingRef;
+  answer?: string;
+  onAnswer: (value: string) => void;
+}) {
   return (
     <Lesson headingRef={headingRef} kicker={step.kicker} title={step.title} lead={step.lead}>
       {step.theory && (
@@ -226,13 +373,20 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
           ))}
         </div>
       )}
+      {experimentPanel}
       {step.diagram && <LessonDiagramFigure diagram={step.diagram} />}
-      <div className={`grid gap-4 ${step.notes.length >= 4 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+      <div
+        className={`grid gap-4 ${step.notes.length === 3 ? "@min-[620px]/content:grid-cols-3" : "@min-[428px]/content:grid-cols-2"}`}
+      >
         {step.notes.map((note) => (
           <article key={`${step.id}-${note.number}`} className={CARD}>
             <div className="flex items-center justify-between gap-3">
               <span className="font-mono text-[15px] text-string">{note.number}</span>
-              {note.signal && <span className="rounded-full bg-paper-deep px-3 py-1 font-mono text-xs text-graphite-muted">{note.signal}</span>}
+              {note.signal && (
+                <span className="rounded-full bg-paper-deep px-3 py-1 font-mono text-xs text-graphite-muted">
+                  {note.signal}
+                </span>
+              )}
             </div>
             <h3 className="mt-6 text-[22px] font-bold leading-tight tracking-[-0.015em]">{note.title}</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-graphite-soft">{note.body}</p>
@@ -247,7 +401,12 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
             <p className="mt-4 max-w-[65ch] leading-relaxed text-ink-muted">{step.caseStudy.body}</p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {step.caseStudy.signals.map((signal) => (
-                <li key={signal} className="rounded-full border border-ink-line px-3.5 py-1.5 font-mono text-[13px] text-ink-muted">{signal}</li>
+                <li
+                  key={signal}
+                  className="rounded-full border border-ink-line px-3.5 py-1.5 font-mono text-[13px] text-ink-muted"
+                >
+                  {signal}
+                </li>
               ))}
             </ul>
           </div>
@@ -272,10 +431,12 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
           <p className="mt-2 max-w-[60ch] text-[15px] text-graphite-soft">
             Выбери свою роль и реши задачу на своём стеке. Ответ пригодится в лаборатории и домашней работе.
           </p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          <ul className="mt-4 grid gap-3 @min-[460px]/content:grid-cols-2">
             {step.roleTasks.map((item) => (
               <li key={item.role} className="rounded-[18px] border border-hairline-strong bg-white p-5">
-                <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-system">{ENGINEER_ROLE_LABEL[item.role]}</span>
+                <span className="font-mono text-[13px] uppercase tracking-[0.08em] text-system">
+                  {ENGINEER_ROLE_LABEL[item.role]}
+                </span>
                 <p className="mt-2 text-[15px] leading-relaxed">{item.task}</p>
               </li>
             ))}
@@ -291,7 +452,7 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
             </ChoiceButton>
           ))}
           {answer && (
-            <Feedback good={answer === step.checkpoint.correctId} goodLabel="Точно" retryLabel="Есть подвох">
+            <Feedback good={answer === step.checkpoint.correctId} goodLabel="Точно" retryLabel="Попробуй ещё раз">
               {answer === step.checkpoint.correctId ? step.checkpoint.success : step.checkpoint.retry}
             </Feedback>
           )}
@@ -302,7 +463,11 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
           <Label>Дополнительное чтение</Label>
           <ul className="mt-2 space-y-2">
             {step.references.map((reference) => (
-              <li key={reference.href}><a className="kg-link" href={reference.href}>{reference.label}</a></li>
+              <li key={reference.href}>
+                <a className="kg-link" href={reference.href}>
+                  {reference.label}
+                </a>
+              </li>
             ))}
           </ul>
         </section>
@@ -311,13 +476,51 @@ function ConceptLesson({ step, headingRef, answer, onAnswer }: { step: Prototype
   );
 }
 
-function LabLesson({ module, headingRef, state, completed, onField, onExample }: { module: PrototypeModule; headingRef: HeadingRef; state: FlowState; completed: number; onField: (key: string, value: string) => void; onExample: () => void }) {
+function LabLesson({
+  module,
+  headingRef,
+  state,
+  completed,
+  onField,
+  onExample,
+  onRemove,
+  experimentPanel,
+}: {
+  onRemove: () => void;
+  experimentPanel?: React.ReactNode;
+  module: PrototypeModule;
+  headingRef: HeadingRef;
+  state: FlowState;
+  completed: number;
+  onField: (key: string, value: string) => void;
+  onExample: () => void;
+}) {
   return (
-    <Lesson headingRef={headingRef} kicker={module.labKicker ?? "05 / Field lab"} title={module.labTitle} lead={module.labLead}>
+    <Lesson
+      headingRef={headingRef}
+      kicker={module.labKicker ?? "05 / Field lab"}
+      title={module.labTitle}
+      lead={module.labLead}
+    >
+      {state.observation && (
+        <aside className="mb-5 rounded-[18px] border border-hairline p-5">
+          <Label>Наблюдение из тренажёра</Label>
+          <p className="mt-2 whitespace-pre-wrap text-[15px]">{state.observation}</p>
+          <button type="button" onClick={onRemove} className="kg-link mt-3 min-h-10 text-sm">
+            Убрать из конспекта
+          </button>
+        </aside>
+      )}
+      {experimentPanel && (
+        <details className="mb-5">
+          <summary className="cursor-pointer font-semibold text-signal">Повторить опыт в тренажёре</summary>
+          {experimentPanel}
+        </details>
+      )}
       <StarterCase
-        title="Нет подходящей задачи под рукой?"
-        text="Подставим инженерный кейс. Разбери его, а потом перепиши под свою систему."
-        action="Взять учебный кейс"
+        title="Нужен пример для старта?"
+        text="В пустых полях появится учебный пример. Твои записи сохранятся. Перепиши пример под свою задачу и добавь собственные наблюдения."
+        action="Заполнить пустые поля"
         onClick={onExample}
       />
       <div className="mt-5 space-y-4">
@@ -336,55 +539,122 @@ function LabLesson({ module, headingRef, state, completed, onField, onExample }:
           );
         })}
       </div>
-      <LabProgress label="Артефакт собран" done={completed} total={module.labFields.length} />
+      <LabProgress label="Готово полей" done={completed} total={module.labFields.length} />
     </Lesson>
   );
 }
 
-function ArtifactLesson({ module, headingRef, state, artifact, copyState, onReflection, onCopy, onDownload, onFinish, workspace }: { module: PrototypeModule; headingRef: HeadingRef; state: FlowState; artifact: string; copyState: "idle" | "copied" | "failed"; onReflection: (value: string) => void; onCopy: () => void; onDownload: () => void; onFinish: () => void; workspace?: WorkspaceFlowLinks }) {
+function ArtifactLesson({
+  module,
+  headingRef,
+  state,
+  artifact,
+  copyState,
+  onReflection,
+  onCopy,
+  onDownload,
+  onFinish,
+  workspace,
+  canSubmit,
+}: {
+  module: PrototypeModule;
+  canSubmit: boolean;
+  headingRef: HeadingRef;
+  state: FlowState;
+  artifact: string;
+  copyState: "idle" | "copied" | "failed";
+  onReflection: (value: string) => void;
+  onCopy: () => void;
+  onDownload: () => void;
+  onFinish: () => void;
+  workspace?: WorkspaceFlowLinks;
+}) {
   const next = module.number < 5 ? module.number + 1 : null;
   const coursePath = module.coursePath ?? "/demo-course";
   const nextHref = workspace ? workspace.nextHref : next ? `${coursePath}/${next}` : null;
-  const nextLabel = workspace ? workspace.nextLabel ?? "К следующей неделе →" : `К модулю ${next} →`;
+  const nextLabel = workspace ? (workspace.nextLabel ?? "К следующей неделе →") : `К модулю ${next} →`;
   const overviewHref = workspace ? workspace.overviewHref : coursePath;
   return (
-    <Lesson headingRef={headingRef} kicker={module.artifactKicker ?? "06 / Takeaway"} title={`${module.artifactName} готов`} lead={module.artifactLead ?? "Не полируй его в вакууме. Версия 0.1 должна встретиться с настоящей задачей, получить по зубам и стать точнее — так и рождаются рабочие инструменты."}>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+    <Lesson
+      headingRef={headingRef}
+      kicker={module.artifactKicker ?? "06 / Takeaway"}
+      title={module.artifactName}
+      lead={
+        module.artifactLead ??
+        "Проверь результат по критериям, скачай черновик и попробуй его на реальной задаче. Запиши, что пришлось уточнить."
+      }
+    >
+      <div className="grid min-w-0 gap-5 @min-[760px]/content:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <FileCard name={module.artifactFile} status="ready" className="self-start">
-          <pre className="max-h-[560px] min-w-0 overflow-auto whitespace-pre-wrap break-words pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted">{artifact}</pre>
+          <pre className="max-h-[560px] min-w-0 overflow-auto whitespace-pre-wrap break-words pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted">
+            {artifact}
+          </pre>
         </FileCard>
         <div className="space-y-4">
           <div className={CARD}>
-            <Label>Self-check · {module.rubric.length} критериев</Label>
+            <Label>Самопроверка · {module.rubric.length}</Label>
             <Checklist items={module.rubric} />
           </div>
           <label className={`block ${CARD}`}>
-            <span className="text-lg font-bold tracking-[-0.01em]">{module.reflectionPrompt ? "Следующий шаг" : "Договор с собой"}</span>
-            <span className="mt-1.5 block text-[15px] text-graphite-soft">{module.reflectionPrompt ?? "На какой задаче проверишь артефакт в течение недели?"}</span>
-            <textarea value={state.reflection} onChange={(event) => onReflection(event.target.value)} rows={3} className={`mt-4 ${FIELD}`} placeholder="На следующей задаче я…" />
+            <span className="text-lg font-bold tracking-[-0.01em]">
+              {module.reflectionPrompt ? "Следующий шаг" : "Договор с собой"}
+            </span>
+            <span className="mt-1.5 block text-[15px] text-graphite-soft">
+              {module.reflectionPrompt ?? "На какой задаче проверишь результат в течение недели?"}
+            </span>
+            <textarea
+              value={state.reflection}
+              onChange={(event) => onReflection(event.target.value)}
+              rows={3}
+              className={`mt-4 ${FIELD}`}
+              placeholder="На следующей задаче я…"
+            />
           </label>
-          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="grid gap-2.5 @min-[545px]/content:grid-cols-2 @min-[760px]/content:grid-cols-1">
             <button type="button" onClick={onCopy} className={BTN.dark}>
-              {copyState === "copied" ? "Скопировано ✓" : copyState === "failed" ? "Не удалось скопировать" : "Скопировать артефакт"}
+              {copyState === "copied"
+                ? "Скопировано ✓"
+                : copyState === "failed"
+                  ? "Не удалось скопировать"
+                  : "Скопировать артефакт"}
             </button>
-            <button type="button" onClick={onDownload} className={BTN.outline}>Скачать .md</button>
-            {workspace && (
-              <button type="button" onClick={() => sendArtifactToSubmission(artifact)} className={`${BTN.outline} sm:col-span-2 xl:col-span-1`}>
+            <button type="button" onClick={onDownload} className={BTN.outline}>
+              Скачать .md
+            </button>
+            {canSubmit && (
+              <button
+                type="button"
+                onClick={() => sendArtifactToSubmission(artifact)}
+                className={`${BTN.outline} @min-[545px]/content:col-span-2 @min-[760px]/content:col-span-1`}
+              >
                 Перенести в сдачу ↓
               </button>
             )}
           </div>
           {state.finished ? (
             <div className="kg-rise rounded-[24px] bg-sky-tint p-6" role="status">
-              <Label tone="system">Модуль завершён</Label>
-              <p className="mt-2 leading-relaxed">Прогресс и артефакт сохранены в этом браузере.</p>
+              <Label tone="system">Уроки пройдены</Label>
+              <p className="mt-2 leading-relaxed">
+                Скачай свою работу и переходи к самостоятельному заданию. Для зачёта нужна принятая работа в кабинете.
+              </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link href={nextHref ?? overviewHref} className={BTN.small}>{nextHref ? nextLabel : "К обзору курса →"}</Link>
-                <Link href={overviewHref} className="kg-link inline-flex min-h-11 items-center font-semibold">Вся программа</Link>
+                <a href="#homework" className={BTN.small}>
+                  К заданию ↓
+                </a>
+                <Link href={nextHref ?? overviewHref} className="kg-link font-semibold">
+                  {nextHref ? nextLabel : "К обзору курса →"}
+                </Link>
+                {nextHref && (
+                  <Link href={overviewHref} className="kg-link inline-flex min-h-11 items-center font-semibold">
+                    Вся программа
+                  </Link>
+                )}
               </div>
             </div>
           ) : (
-            <button type="button" onClick={onFinish} className={`w-full ${BTN.primary}`}>Завершить модуль</button>
+            <button type="button" onClick={onFinish} className={`w-full ${BTN.primary}`}>
+              Завершить уроки
+            </button>
           )}
         </div>
       </div>

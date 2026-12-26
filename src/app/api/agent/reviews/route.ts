@@ -58,14 +58,12 @@ export async function GET(req: Request) {
       },
     });
     return respond({
-      items: rows
-        .slice(0, 50)
-        .map((s) => ({
-          id: s.id,
-          versionId: s.versions[0].id,
-          course: s.module.cohort.course,
-          module: s.module.title,
-        })),
+      items: rows.slice(0, 50).map((s) => ({
+        id: s.id,
+        versionId: s.versions[0].id,
+        course: s.module.cohort.course,
+        module: s.module.title,
+      })),
       after: rows.length > 50 ? rows[49].id : null,
     });
   }
@@ -161,6 +159,9 @@ export async function POST(req: Request) {
     const { work, score } = result;
     revalidatePath("/");
     revalidatePath("/admin/review");
+    revalidatePath("/admin");
+    revalidatePath("/admin/students");
+    revalidatePath("/modules");
     revalidatePath("/modules/" + work.module.id);
     if (isEmailProviderConfigured()) {
       const message = buildFeedbackNotifyEmail({

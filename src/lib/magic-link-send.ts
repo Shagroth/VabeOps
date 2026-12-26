@@ -21,7 +21,7 @@ export async function sendMagicLinkEmail(
   params: MagicLinkParams,
   correlationId: string,
   fetchImpl: FetchLike = fetch,
-  timeoutMs: number = EMAIL_SEND_TIMEOUT_MS
+  timeoutMs: number = EMAIL_SEND_TIMEOUT_MS,
 ): Promise<void> {
   const start = Date.now();
   const { host } = new URL(params.url);
@@ -50,7 +50,7 @@ export async function sendMagicLinkEmail(
       body: JSON.stringify({
         from: params.from,
         to: params.identifier,
-        subject: `Sign in to ${host}`,
+        subject: "KiteGrip · Ссылка для входа",
         html: magicLinkEmailHtml({ url: params.url, host }),
         text: magicLinkEmailText({ url: params.url, host }),
       }),

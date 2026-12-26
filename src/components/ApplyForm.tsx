@@ -40,6 +40,7 @@ export function ApplyForm({
   defaultCourse?: CourseKey;
 }) {
   const s = FIELD_STYLES[variant];
+  const [selected, setSelected] = useState(defaultCourse);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<ApplyFieldErrors>({});
   const [isPending, startTransition] = useTransition();
@@ -49,7 +50,10 @@ export function ApplyForm({
       <div role="status" className={`rounded-[20px] border p-7 text-[15px] leading-relaxed ${s.confirm}`}>
         <p className="mb-2 text-xl font-extrabold tracking-[-0.02em]">Заявка отправлена.</p>
         <p className={s.confirmMuted}>
-          После зачисления пришлём ссылку на указанный email. Пока ждёшь, можно пройти первые два модуля без регистрации.
+          Курс «{COURSE_LIST[selected].title}». После зачисления пришлём ссылку на указанный email.
+          <Link className="kg-link mt-4 block font-semibold" href={COURSE_LIST[selected].path + "/1"}>
+            Пройти первый модуль →
+          </Link>
         </p>
       </div>
     );
@@ -58,7 +62,9 @@ export function ApplyForm({
   return (
     <form
       noValidate
-      action={(formData) => {
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
         startTransition(async () => {
           const result = await submitApplication(formData);
           if (result.ok) {
@@ -80,7 +86,7 @@ export function ApplyForm({
         </label>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-2" disabled={isPending}>
         <legend className={`mb-2 text-[15px] font-semibold ${s.label}`}>На какой курс</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {COURSE_KEYS.map((key) => (
@@ -88,7 +94,14 @@ export function ApplyForm({
               key={key}
               className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-[14px] border px-4 py-2.5 transition-colors duration-200 has-[:checked]:border-signal has-[:checked]:bg-sky-tint has-[:checked]:text-graphite ${s.choice}`}
             >
-              <input type="radio" name="course" value={key} defaultChecked={key === defaultCourse} className="h-5 w-5 flex-none accent-signal" />
+              <input
+                type="radio"
+                name="course"
+                value={key}
+                checked={key === selected}
+                onChange={() => setSelected(key)}
+                className="h-5 w-5 flex-none accent-signal"
+              />
               <span>
                 <span className="block text-[15px] font-semibold leading-snug">{COURSE_LIST[key].title}</span>
                 <span className="block text-sm font-normal opacity-80">{COURSE_LIST[key].audience}</span>
@@ -96,11 +109,21 @@ export function ApplyForm({
             </label>
           ))}
         </div>
+        <p className={`mt-1 text-sm leading-relaxed ${s.hint}`} aria-live="polite">
+          {COURSE_LIST[selected].needs}
+        </p>
       </fieldset>
 
       <label className={`flex flex-col gap-2 text-[15px] font-semibold ${s.label}`}>
         Имя
-        <input name="name" required maxLength={120} autoComplete="name" placeholder="Как к тебе обращаться" className={s.input} />
+        <input
+          name="name"
+          required
+          maxLength={120}
+          autoComplete="name"
+          placeholder="Как к тебе обращаться"
+          className={s.input}
+        />
         {errors.name && <span className={`text-sm font-normal ${s.error}`}>{errors.name}</span>}
       </label>
       <label className={`flex flex-col gap-2 text-[15px] font-semibold ${s.label}`}>
@@ -123,7 +146,7 @@ export function ApplyForm({
           required
           rows={3}
           maxLength={2000}
-          placeholder="Что уже пробовал(а): чат, Claude Code, Cursor, свои агенты… Если ничего — так и напиши"
+          placeholder="Какие инструменты уже пробовал или с чего хочешь начать"
           className={s.input}
         />
         {errors.experience && <span className={`text-sm font-normal ${s.error}`}>{errors.experience}</span>}
@@ -142,14 +165,14 @@ export function ApplyForm({
       </label>
 
       <p className={`text-sm ${s.hint}`}>
-        Сейчас обучение бесплатное. Подписки на AI-инструменты (Claude, Cursor и т. п.) оплачиваешь сам.
+        Сейчас обучение бесплатное. Подписки на внешние инструменты оплачиваешь самостоятельно.
       </p>
 
       <label className={`flex items-start gap-3 text-sm leading-normal ${s.hint}`}>
         <input type="checkbox" name="consent" required className="mt-px h-5 w-5 flex-none accent-signal" />
         <span>
-          Согласен(на), что имя, email и ответы из этой формы школа использует только
-          для рассмотрения заявки и свяжется со мной по указанному email. Подробнее —{" "}
+          Согласен(на), что имя, email и ответы из этой формы школа использует только для рассмотрения заявки и свяжется
+          со мной по указанному email. Подробнее —{" "}
           <Link href="/privacy" className="underline underline-offset-2">
             как обрабатываются данные
           </Link>

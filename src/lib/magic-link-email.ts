@@ -1,48 +1,31 @@
-// Magic-link email templates. Kept as a local copy of Auth.js's default
-// Resend templates (@auth/core/lib/utils/email.js) because that path
-// isn't part of @auth/core's public package exports — only
-// `@auth/core/providers/*` is. Copying it here (a) keeps the email
-// Auth.js pilot users already see unchanged and (b) makes the template
-// trivially unit-testable, which the deep import wouldn't be.
-
-const BRAND_COLOR = "#346df1";
-const BUTTON_TEXT_COLOR = "#fff";
-
-export function magicLinkEmailHtml({ url, host }: { url: string; host: string }): string {
-  const escapedHost = host.replace(/\./g, "&#8203;.");
-  return `
-<body style="background: #f9f9f9;">
-  <table width="100%" border="0" cellspacing="20" cellpadding="0"
-    style="background: #fff; max-width: 600px; margin: auto; border-radius: 10px;">
-    <tr>
-      <td align="center"
-        style="padding: 10px 0px; font-size: 22px; font-family: Helvetica, Arial, sans-serif; color: #444;">
-        Sign in to <strong>${escapedHost}</strong>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" style="padding: 20px 0;">
-        <table border="0" cellspacing="0" cellpadding="0">
-          <tr>
-            <td align="center" style="border-radius: 5px;" bgcolor="${BRAND_COLOR}"><a href="${url}"
-                target="_blank"
-                style="font-size: 18px; font-family: Helvetica, Arial, sans-serif; color: ${BUTTON_TEXT_COLOR}; text-decoration: none; border-radius: 5px; padding: 10px 20px; border: 1px solid ${BRAND_COLOR}; display: inline-block; font-weight: bold;">Sign
-                in</a></td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-    <tr>
-      <td align="center"
-        style="padding: 0px 0px 10px 0px; font-size: 16px; line-height: 22px; font-family: Helvetica, Arial, sans-serif; color: #444;">
-        If you did not request this email you can safely ignore it.
-      </td>
-    </tr>
-  </table>
-</body>
-`;
+function escapeMarkup(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
-export function magicLinkEmailText({ url, host }: { url: string; host: string }): string {
-  return `Sign in to ${host}\n${url}\n\n`;
+const intro = "Эта ссылка откроет твой кабинет. Она действует один раз.";
+const privacy = "Сохрани письмо у себя. Если ты не запрашивал вход и не подавал заявку, просто удали это письмо.";
+
+export function magicLinkEmailHtml({ url, host }: { url: string; host: string }) {
+  const domain = escapeMarkup(host).replaceAll(".", "&#8203;.");
+  return `<!doctype html>
+<html lang="ru"><body style="margin:0;background:#f4f7fe;font-family:Arial,Helvetica,sans-serif;color:#16213f">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:36px 14px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:540px;background:#fff;border-radius:22px;border:1px solid #e1e7f3">
+<tr><td style="padding:32px">
+<div style="font-size:22px;color:#2652cc;font-weight:700">kitegrip</div>
+<h1 style="font-size:28px;margin:32px 0 12px;letter-spacing:-0.7px;line-height:34px">Вход в школу</h1>
+<p style="font-size:16px;line-height:25px;margin:0 0 24px;color:#41526f">${intro}</p>
+<a href="${escapeMarkup(url)}" style="background:#2956cd;color:#fff;border-radius:12px;text-decoration:none;display:inline-block;padding:15px 24px;font-size:16px;font-weight:bold">Войти в KiteGrip &nbsp;→</a>
+<p style="font-size:14px;line-height:21px;margin:28px 0 0;padding-top:20px;border-top:1px solid #e5eaf4;color:#566988">${privacy}</p>
+<div style="font-size:13px;color:#566988;margin-top:20px">${domain}</div>
+</td></tr></table></td></tr></table></body></html>`;
+}
+
+export function magicLinkEmailText({ url, host }: { url: string; host: string }) {
+  return ["Вход в KiteGrip · " + host, "", intro, "", url, "", privacy].join("\n");
 }

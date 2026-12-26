@@ -1,5 +1,8 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { Faq } from "@/components/landing/Faq";
+import { TeamBanner } from "@/components/academy/TeamBanner";
+import type { CSSProperties } from "react";
+import { CourseGuide, CourseShelf } from "@/components/academy/CourseShelf";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { HeroSky } from "./HeroSky";
@@ -10,88 +13,38 @@ import { signIn } from "@/auth";
 
 const PRINCIPLES = [
   {
-    title: "Ставишь задачу как инженеру, а не бросаешь реплику в чат",
-    detail: "Цель, контракт, ограничения и критерии готовности есть до старта. Не после первой неудачной попытки.",
+    title: "Сначала опиши нужный результат",
+    detail:
+      "Для дизайнера это запись на занятие, которую гость может подтвердить. Для инженера — изменение, которое проходит тесты.",
   },
   {
-    title: "Проверяешь результат по существу, а не по «выглядит готовым»",
-    detail: "Тесты, ревью, сверка с контрактом. «Агент сказал, что всё работает» — это ещё не проверка.",
+    title: "Проверь на неудобном примере",
+    detail: "Переставь документы в выдаче. Уменьши ширину экрана. Посмотри, как поведёт себя агент при потере ответа.",
   },
   {
-    title: "Записываешь не только решение, но и то, от чего отказался",
-    detail: "Через месяц кто-нибудь спросит, почему не сделали иначе. Ответ должен быть записан, а не храниться у тебя в голове.",
+    title: "Сохрани след решения",
+    detail: "Запиши, что выбрал, какую альтернативу отбросил и при каких условиях вернёшься к ней.",
   },
   {
-    title: "Знаешь, где агенту нужно подтверждение, а где нет",
-    detail: "Запретить всё на всякий случай — плохо. Разрешить всё ради скорости — тоже плохо. Границу ставишь под конкретную задачу.",
-  },
-];
-
-const WEEKS = [
-  {
-    title: "Agentic mindset",
-    detail: "Спектр автономности, агентный цикл, цена тихой ошибки и независимая проверка.",
-    outcome: "Выбираешь минимально достаточный режим: скрипт, чат, workflow или агент.",
-    assignment: "Оформить agent-decision-record.md по своей задаче и разобрать два сценария ложной уверенности.",
-  },
-  {
-    title: "Context engineering, skills и sub-agents",
-    detail: "Как собрать контекст под задачу и когда дробить работу на под-агентов.",
-    outcome: "Собираешь ровно тот контекст, который нужен, и сам решаешь, нужен ли под-агент.",
-    assignment: "Написать первый skill под задачу, которая у тебя постоянно повторяется.",
-  },
-  {
-    title: "MCP и плагины",
-    detail: "Подключаем внешние системы и ищем, где заканчивается зона ответственности агента.",
-    outcome: "Подключаешь агенту внешний источник данных и даёшь ему минимум прав.",
-    assignment: "Настроить MCP-интеграцию с одной настоящей системой из своей работы.",
-  },
-  {
-    title: "Guardrails и безопасность",
-    detail: "Permission rails, review-гейты и всё, что агенту по умолчанию доверять нельзя.",
-    outcome: "Знаешь, где агенту нужно подтверждение человека, а где он справится сам.",
-    assignment: "Описать guardrails для агентного workflow, которым пользуешься сейчас.",
-  },
-  {
-    title: "Мультиагентные системы",
-    detail: "Иногда несколько агентов дают выигрыш, иногда — сложность ради сложности.",
-    outcome: "Можешь объяснить, почему здесь нужен один агент, а не несколько. Или наоборот.",
-    assignment: "Нарисовать мультиагентную схему для своей задачи. Реализовывать не обязательно.",
+    title: "Определи границы для ИИ",
+    detail: "Реши, где хватит подсказки, когда нужно подтверждение и какие действия останутся у человека.",
   },
 ];
 
 const HOW_IT_WORKS = [
   { title: "Уроки в своём темпе", detail: "Разбираешь инцидент, принимаешь решение и сверяешь его с объяснением." },
-  { title: "Практика на своей задаче", detail: "Пишешь контракт, настраиваешь инструмент или собираешь план проверки." },
+  {
+    title: "Практика на своей задаче",
+    detail: "Пишешь контракт, настраиваешь инструмент или собираешь план проверки.",
+  },
   { title: "Доска работ", detail: "Видишь, что предстоит сделать, что уже проверяют и где нужна доработка." },
-  { title: "Разбор по критериям", detail: "Получаешь комментарий к решению. Для каждой версии можно отдельно разрешить проверку ИИ-агентом." },
-  { title: "Именной сертификат", detail: "Когда все пять работ приняты, скачиваешь PDF. Тимлид или HR сможет проверить его по QR-коду." },
-];
-
-const FAQ = [
   {
-    q: "Кому подходит курс?",
-    a: "Разработчикам, которые уже пишут код и хотят работать с AI-агентами по-взрослому. Программированию с нуля здесь не учат.",
+    title: "Разбор по критериям",
+    detail: "Получаешь комментарий к решению. Для каждой версии можно отдельно разрешить проверку ИИ-агентом.",
   },
   {
-    q: "Какой опыт нужен?",
-    a: "Если пользовался чатом или автодополнением — хорошо, но это не обязательно. Важнее, что ты уже инженер.",
-  },
-  {
-    q: "Какие инструменты понадобятся?",
-    a: "Свой доступ к агенту вроде Claude Code или Cursor, на твоём аккаунте. Подписку на выбранный инструмент оплачиваешь сам.",
-  },
-  {
-    q: "Сколько времени в неделю?",
-    a: "Точную нагрузку ещё считаем. Пока закладывай несколько часов в неделю на материалы и практику.",
-  },
-  {
-    q: "Это точно бесплатно?",
-    a: "Сейчас обучение бесплатное. Первые два модуля обоих курсов можно пройти без регистрации.",
-  },
-  {
-    q: "Как проходит отбор?",
-    a: "Выбери курс и опиши задачу, которую хочешь решить. После зачисления пришлём ссылку для входа на почту.",
+    title: "Именной сертификат",
+    detail: "Когда все пять работ приняты, скачиваешь PDF. Тимлид или HR сможет проверить его по QR-коду.",
   },
 ];
 
@@ -115,19 +68,6 @@ function Arrow() {
   );
 }
 
-/** The kite alone, as a quiet graphic inside the course cards. */
-function CardKite({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 120 180" aria-hidden="true" className={`kg-card-kite pointer-events-none absolute ${className}`}>
-      <path d="M60 5 Q66 69 110 75 Q66 81 60 175 Q54 81 10 75 Q54 69 60 5 Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Pill({ children, className }: { children: ReactNode; className: string }) {
-  return <span className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${className}`}>{children}</span>;
-}
-
 export function PublicLanding() {
   return (
     <div className="flex flex-1 flex-col bg-paper text-[17px] leading-normal text-graphite">
@@ -135,7 +75,9 @@ export function PublicLanding() {
 
       <main id="main-content">
         {/* 1 — Hero */}
-        <section className={`${CONTAINER} grid items-center gap-14 pb-20 pt-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:pb-[88px] lg:pt-[72px]`}>
+        <section
+          className={`${CONTAINER} grid items-center gap-14 pb-20 pt-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:pb-[88px] lg:pt-[72px]`}
+        >
           <div className="flex flex-col gap-7">
             <span className={`kg-rise ${EYEBROW} text-graphite-muted`} style={step(0)}>
               Школа работы с ИИ
@@ -148,43 +90,50 @@ export function PublicLanding() {
                 <span>Keep your grip.</span>
               </span>
             </h1>
-            <p className="kg-rise text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight tracking-[-0.01em]" style={step(3)}>
+            <p
+              className="kg-rise text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight tracking-[-0.01em]"
+              style={step(3)}
+            >
               ИИ летит быстро. Хватка — <span className="text-string">твоя</span>.
             </p>
             <p className="kg-rise max-w-[34em] text-[19px] leading-[1.6] text-graphite-soft" style={step(4)}>
-              Учим работать с ИИ-агентами так, чтобы результат оставался твоим: задача поставлена как инженеру,
-              результат проверен по существу, у агента есть границы, которые он не переходит.
+              Учись работать с ИИ на проектах. Спроектируй интерфейс, собери поиск по документам или научи агента
+              помогать дежурной смене.
             </p>
             <div className="kg-rise flex flex-wrap gap-3.5" style={step(5)}>
               <Link
-                href="#apply"
+                href="#courses"
                 className="kg-btn inline-flex min-h-14 items-center gap-2 rounded-full bg-signal px-[30px] font-semibold text-signal-ink hover:bg-sky-deep"
               >
-                Подать заявку на курс <Arrow />
+                Выбрать курс <Arrow />
               </Link>
               <Link
-                href="#contract"
+                href="#program"
                 className="kg-btn inline-flex min-h-14 items-center rounded-full border-[1.5px] border-graphite px-[29px] font-semibold hover:bg-ink hover:text-ink-foreground"
               >
-                Пройти демо-модуль
+                Подобрать по задаче
               </Link>
             </div>
             <p className="kg-rise font-mono text-sm text-graphite-muted" style={step(6)}>
-              Открыт набор · первые два модуля без регистрации · сертификат за практику
+              6 курсов · 12 открытых модулей · именной сертификат за практику
             </p>
           </div>
 
           <HeroSky />
         </section>
 
-        {/* 2 — Principles */}
+        <CourseShelf />
+        <CourseGuide />
+        <TeamBanner />
+
+        {/* Practice principles */}
         <section className="border-t border-hairline">
           <div className={`${CONTAINER} flex flex-col gap-12 py-24`}>
             <Reveal className="flex flex-wrap items-end justify-between gap-6">
-              <h2 className={`${H2} max-w-[13em]`}>Что значит не терять хватку</h2>
+              <h2 className={`${H2} max-w-[13em]`}>За что отвечаешь ты</h2>
               <p className="max-w-[30em] text-graphite-soft">
-                Список инструментов устареет за полгода, так что дело не в нём. Дело в том, как ты принимаешь
-                решения, когда часть работы за тебя делает агент.
+                На каждом курсе ты разбираешь рабочую ситуацию, проверяешь решение в тренажёре и сохраняешь результат
+                для своей задачи.
               </p>
             </Reveal>
 
@@ -207,132 +156,7 @@ export function PublicLanding() {
           </div>
         </section>
 
-        {/* 3 — Courses */}
-        <section id="courses" className={`kg-anchor ${CONTAINER} flex flex-col gap-10 pb-[104px] pt-6`}>
-          <Reveal className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className={H2}>Три курса — одна хватка</h2>
-            <span className="font-mono text-sm text-graphite-muted">для инженеров · дизайнеров · новичков</span>
-          </Reveal>
-
-          <Reveal mode="children" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            <div className="kg-item" style={step(0)}>
-              <article className="kg-card relative flex h-full min-h-[380px] flex-col gap-4 overflow-hidden rounded-[28px] bg-signal p-8 text-white">
-                <CardKite className="-bottom-10 -right-4 w-40 text-white/15" />
-                <div className="relative flex items-center justify-between gap-3">
-                  <span className="font-mono text-[13px] text-sky-soft">01 · ENGINEERS</span>
-                  <Pill className="bg-white text-sky-deep">Открыты модули 1–2</Pill>
-                </div>
-                <h3 className="relative text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em]">
-                  KiteGrip
-                  <br />
-                  for Engineers
-                </h3>
-                <p className="relative text-base leading-[1.55] text-[#e8eeff]">
-                  Агентная инженерия для тех, кто уже держит прод: выбор автономности, контекст, MCP, guardrails и
-                  мультиагентные системы. С задачами для platform, DevOps, SRE и fullstack.
-                </p>
-                <p className="relative mt-auto font-mono text-[13px] text-sky-soft">5 модулей · задачи по ролям · сертификат</p>
-                <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <Link
-                    href="/demo-course/1"
-                    className="kg-btn inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-ink hover:bg-ink hover:text-ink-foreground"
-                  >
-                    Начать с модуля 1 <Arrow />
-                  </Link>
-                  <Link href="#apply" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                    Подать заявку
-                  </Link>
-                </div>
-              </article>
-            </div>
-
-            <div className="kg-item" style={step(1)}>
-              <article className="kg-card relative flex h-full min-h-[380px] flex-col gap-4 overflow-hidden rounded-[28px] border border-hairline bg-white p-8">
-                <CardKite className="-bottom-10 -right-4 w-40 text-sky-tint" />
-                <div className="relative flex items-center justify-between gap-3">
-                  <span className="font-mono text-[13px] text-graphite-muted">02 · DESIGNERS</span>
-                  <Pill className="bg-paper-deep text-ink">Скоро</Pill>
-                </div>
-                <h3 className="relative text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em]">
-                  KiteGrip
-                  <br />
-                  for Designers
-                </h3>
-                <p className="relative text-base leading-[1.55] text-graphite-soft">
-                  Как задавать ИИ визуальные ориентиры, сравнивать варианты макета и сохранять свой почерк.
-                </p>
-                <p className="relative mt-auto text-base leading-[1.55] text-graphite-soft">
-                  Запись пока закрыта. Программа и дата старта появятся здесь.
-                </p>
-              </article>
-            </div>
-
-            <div className="kg-item md:col-span-2 xl:col-span-1" style={step(2)}>
-              <article className="kg-card relative flex h-full min-h-[380px] flex-col gap-4 overflow-hidden rounded-[28px] bg-ink p-8 text-ink-foreground">
-                <CardKite className="-bottom-10 -right-4 w-40 text-white/10" />
-                <div className="relative flex items-center justify-between gap-3">
-                  <span className="font-mono text-[13px] text-ink-muted">03 · START</span>
-                  <Pill className="bg-string text-white">Открыты модули 1–2</Pill>
-                </div>
-                <h3 lang="en" className="relative text-[34px] font-extrabold leading-[1.02] tracking-[-0.03em]">
-                  First Flight
-                </h3>
-                <p className="relative text-base leading-[1.55] text-[#d5d9e3]">
-                  Первый полёт: ИИ с нуля, без кода и без страха всё сломать. Как устроены модели, как ставить задачу, проверять ответ и выбирать инструменты.
-                </p>
-                <p className="relative mt-auto font-mono text-[13px] text-ink-muted">5 модулей · теория со схемами · без кода</p>
-                <Link
-                  href="/first-flight/1"
-                  className="kg-btn relative inline-flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] border-ink-foreground px-[19px] font-semibold hover:bg-paper hover:text-ink"
-                >
-                  Начать с модуля 1 <Arrow />
-                </Link>
-              </article>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* 4 — Pilot program */}
-        <section id="program" className="kg-anchor border-y border-hairline bg-white">
-          <div className={`${CONTAINER} flex flex-col gap-10 py-24`}>
-            <Reveal className="flex flex-wrap items-end justify-between gap-6">
-              <div className="flex flex-col gap-3.5">
-                <span className={`${EYEBROW} text-graphite-muted`}>KiteGrip for Engineers · программа курса</span>
-                <h2 className={`${H2} max-w-[14em]`}>Пять модулей от первой задачи до нескольких агентов</h2>
-              </div>
-              <Link href="/demo-course" className="kg-link font-semibold">Подробнее о курсе →</Link>
-            </Reveal>
-
-            <Reveal as="ol" mode="children" className="relative flex flex-col">
-              <span aria-hidden="true" className="kg-rule absolute inset-x-0 top-0 h-[1.5px] bg-graphite" />
-              {WEEKS.map((week, i) => (
-                <li
-                  key={week.title}
-                  className="kg-item kg-row grid gap-x-9 gap-y-4 border-b border-hairline py-7 md:grid-cols-3"
-                  style={step(i + 1)}
-                >
-                  <div className="kg-row-title flex gap-[18px]">
-                    <span className={NUM}>0{i + 1}</span>
-                    <div>
-                      <h3 className="text-[22px] font-bold leading-tight tracking-[-0.015em]">{week.title}</h3>
-                      <p className="mt-1.5 text-[15px] text-graphite-soft">{week.detail}</p>
-                    </div>
-                  </div>
-                  <div className="pl-[39px] md:pl-0">
-                    <span className="font-mono text-xs uppercase tracking-[0.08em] text-graphite-muted">Результат</span>
-                    <p className="mt-1.5 text-[15px]">{week.outcome}</p>
-                  </div>
-                  <div className="pl-[39px] md:pl-0">
-                    <span className="font-mono text-xs uppercase tracking-[0.08em] text-graphite-muted">Практика</span>
-                    <p className="mt-1.5 text-[15px]">{week.assignment}</p>
-                  </div>
-                </li>
-              ))}
-            </Reveal>
-          </div>
-        </section>
-
-        {/* 5 — Contract band and the demo module */}
+        {/* Contract exercise */}
         <section id="contract" className="kg-anchor bg-ink text-ink-foreground">
           <div className={`${CONTAINER} grid items-center gap-14 py-[104px] lg:grid-cols-2`}>
             <Reveal className="flex flex-col gap-6">
@@ -343,8 +167,8 @@ export function PublicLanding() {
                 Потом — агент.
               </h2>
               <p className="max-w-[30em] text-[19px] leading-[1.6] text-ink-muted">
-                Агент ускоряет всё, в том числе неверно понятую задачу. За {DEMO_COURSE_META.duration} соберёшь
-                свой Agent Task Contract и заберёшь его в работу в Markdown.
+                Агент ускоряет всё, в том числе неверно понятую задачу. За {DEMO_COURSE_META.duration} соберёшь свой
+                Agent Task Contract и заберёшь его в работу в Markdown.
               </p>
               <Link
                 href="/demo-course/task-contract"
@@ -423,7 +247,9 @@ export function PublicLanding() {
                     style={step(i * 2)}
                   />
                   <div className="kg-item flex flex-col gap-2.5" style={step(i * 2 + 1)}>
-                    <span className={`font-mono text-sm ${last ? "text-string" : "text-graphite-muted"}`}>0{i + 1}</span>
+                    <span className={`font-mono text-sm ${last ? "text-string" : "text-graphite-muted"}`}>
+                      0{i + 1}
+                    </span>
                     <h3 className="text-xl font-bold leading-snug">{item.title}</h3>
                     <p className="text-[15px] text-graphite-soft">{item.detail}</p>
                   </div>
@@ -434,21 +260,7 @@ export function PublicLanding() {
         </section>
 
         {/* 7 — FAQ */}
-        <section id="faq" className="kg-anchor border-t border-hairline">
-          <div className={`${CONTAINER} flex flex-col gap-10 py-24`}>
-            <Reveal>
-              <h2 className={H2}>Частые вопросы</h2>
-            </Reveal>
-            <Reveal mode="children" className="grid gap-x-12 md:grid-cols-2">
-              {FAQ.map((item, i) => (
-                <div key={item.q} className="kg-item border-t border-hairline-strong py-[22px]" style={step(i)}>
-                  <h3 className="text-lg font-bold">{item.q}</h3>
-                  <p className="mt-2 text-[15px] text-graphite-soft">{item.a}</p>
-                </div>
-              ))}
-            </Reveal>
-          </div>
-        </section>
+        <Faq />
 
         {/* 8 — Apply and sign-in */}
         <section id="apply" className="kg-anchor relative overflow-hidden bg-signal text-white">
@@ -470,7 +282,7 @@ export function PublicLanding() {
             <Reveal className="flex flex-col gap-6">
               <span className={`${EYEBROW} text-sky-soft`}>Заявка на курс</span>
               <h2 className="text-[clamp(40px,5vw,68px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
-                Возьмись за нить.
+                Запишись на курс
               </h2>
               <p className="max-w-[26em] text-[19px] leading-[1.6] text-[#e8eeff]">
                 Выбери курс и расскажи, с какой задачей приходишь. После зачисления пришлём ссылку на email.
@@ -478,7 +290,7 @@ export function PublicLanding() {
               <ul className="flex flex-col gap-2 font-mono text-sm text-sky-soft">
                 <li>— бесплатно</li>
                 <li>— пять модулей в своём темпе</li>
-                <li>— подписки на AI-инструменты оплачиваешь сам</li>
+                <li>— с обратной связью по каждой работе</li>
               </ul>
 
               <div id="signin" className="kg-anchor mt-6 flex flex-col gap-3 border-t border-white/30 pt-7">

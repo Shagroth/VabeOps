@@ -1,31 +1,30 @@
 import type { CourseModuleSummary } from "@/content/course-catalog";
+import css from "./School.module.css";
 
 export function CourseModuleSelect({
   modules,
-  defaultValue,
+  value,
+  choose,
 }: {
-  /** Modules of the cohort's course. */
   modules: readonly CourseModuleSummary[];
-  defaultValue?: number | null;
+  value: string;
+  choose: (value: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      Контент курса
-      <select
-        name="courseModuleNumber"
-        defaultValue={defaultValue ? String(defaultValue) : ""}
-        className="rounded border border-black/15 p-2"
-      >
-        <option value="">— без привязки (только markdown ниже) —</option>
+    <label className={css.field}>
+      Содержание
+      <select name="courseModuleNumber" value={value} onChange={(e) => choose(e.target.value)}>
+        <option value="">Собственные материалы</option>
         {modules.map((m) => (
           <option key={m.number} value={String(m.number)}>
             Модуль 0{m.number} · {m.shortTitle}
           </option>
         ))}
       </select>
-      <span className="text-xs text-graphite-muted">
-        Если выбран модуль, участник видит интерактивный урок, лабораторию и ТЗ домашней работы из программы.
-        Markdown-поля ниже тогда показываются как дополнительные заметки автора.
+      <span className={css.muted}>
+        {value
+          ? "Участник увидит урок, тренажёр, лабораторию и задание. Твой текст дополнит материалы курса."
+          : "Участник увидит только добавленные здесь материалы. Текст можно оформить в Markdown."}
       </span>
     </label>
   );

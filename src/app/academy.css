@@ -1,0 +1,84 @@
+/* Each course owns one accent with AA contrast on white. The rest of
+   the site keeps the KiteGrip brand palette outside these scopes. */
+[data-academy] {
+  --signal: #2957cc;
+  --sky-deep: #1e409a;
+  --sky-tint: #e9efff;
+  --sky-soft: #dbe6ff;
+  --sky-on-ink: #abc1ff;
+  --surface: #f5f7fc;
+  --shade: #163796;
+  --frame: #dae3f7;
+  --paper: #f6f8fc;
+  --paper-deep: #eaf0fa;
+  --graphite: #142341;
+  --graphite-soft: #394966;
+  --graphite-muted: #52637e;
+  --hairline: #dfe5f0;
+  --hairline-strong: #c9d2e2;
+  --system: var(--signal);
+}
+[data-academy="flight"] {
+  --signal: #077668;
+  --sky-deep: #04574d;
+  --sky-tint: #dcf6ef;
+  --sky-soft: #d2f1ea;
+  --sky-on-ink: #8fe8da;
+  --shade: #075449;
+  --surface: #f3f9f8;
+  --frame: #cee8e2;
+}
+[data-academy="aie"] {
+  --signal: #b4491b;
+  --sky-deep: #873312;
+  --sky-tint: #fff0e5;
+  --sky-soft: #ffe6ce;
+  --sky-on-ink: #ffc397;
+  --surface: #fdf8f4;
+  --shade: #883015;
+  --frame: #f3dfce;
+}
+[data-academy="rag"] {
+  --signal: #196c4c;
+  --sky-deep: #124f38;
+  --sky-tint: #e2f4e5;
+  --sky-soft: #cef0d5;
+  --sky-on-ink: #94dfb7;
+  --surface: #f4f9f5;
+  --shade: #104632;
+  --frame: #d3e8d9;
+}
+[data-academy="ops"] {
+  --signal: #6741ba;
+  --sky-deep: #4c2d96;
+  --sky-tint: #efeafe;
+  --sky-soft: #e5dcff;
+  --sky-on-ink: #d0bbff;
+  --surface: #f7f6fc;
+  --shade: #45268d;
+  --frame: #e2dcf6;
+}
+[data-academy="design"] {
+  --signal: #af355f;
+  --sky-deep: #852147;
+  --sky-tint: #ffebf2;
+  --sky-soft: #ffdbe9;
+  --sky-on-ink: #ffb8d0;
+  --surface: #fdf6f9;
+  --shade: #842349;
+  --frame: #f1d8e3;
+}
+[data-academy] :is(.bg-white, .bg-paper, .bg-sky-tint) {
+  --system: var(--signal);
+}
+[data-academy] :is(.bg-ink, .bg-ink-raised) {
+  --system: var(--sky-on-ink);
+}
+[data-academy] :is(h1, h2, h3, h4) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+[data-academy] input[type="checkbox"],
+[data-academy] input[type="radio"] {
+  accent-color: var(--signal);
+}

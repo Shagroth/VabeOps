@@ -1,0 +1,5 @@
+-- Existing courses, enrollments, results and certificates retain their keys.
+ALTER TYPE "CourseKey" ADD VALUE IF NOT EXISTS 'AI_ENGINEERING';
+ALTER TYPE "CourseKey" ADD VALUE IF NOT EXISTS 'RAG_ENGINEERING';
+ALTER TYPE "CourseKey" ADD VALUE IF NOT EXISTS 'PRODUCTION_AGENTS';
+ALTER TYPE "CourseKey" ADD VALUE IF NOT EXISTS 'DESIGNERS';

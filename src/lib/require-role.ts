@@ -1,3 +1,4 @@
+import { adminSignIn } from "./admin-navigation";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { canAccessStudio, canReviewSubmissions } from "@/lib/studio-permissions";
@@ -8,9 +9,9 @@ export { canAccessStudio, canReviewSubmissions };
 // studio-permissions.ts for why.
 export const STUDIO_ROLES = ["ADMIN", "EDITOR", "AUTHOR"];
 
-export async function requireRole(roles: string[]) {
+export async function requireRole(roles: string[], destination?: string) {
   const session = await auth();
-  if (!session?.user && roles.includes("ADMIN")) redirect("/admin/login");
+  if (!session?.user && roles.includes("ADMIN")) redirect(adminSignIn(destination));
   if (!session?.user || !roles.includes(session.user.role)) {
     redirect("/");
   }

@@ -30,15 +30,33 @@ export function NameCheckForm({ id }: { id: string }) {
 
   return (
     <form onSubmit={checkName} method="post" className="space-y-3 border-t border-hairline pt-5">
-      <label className="block text-sm font-medium" htmlFor="recipient-name">Имя и фамилия с сертификата</label>
+      <label className="block text-sm font-medium" htmlFor="recipient-name">
+        Имя и фамилия с сертификата
+      </label>
       <div className="flex flex-wrap gap-2">
-        <input id="recipient-name" name="recipientName" required disabled={pending} maxLength={CERTIFICATE_NAME_LIMIT} onChange={() => setResult(null)} className="min-w-0 flex-1 rounded-lg border border-hairline-strong px-3 py-2" />
-        <button disabled={pending} className="rounded-lg bg-signal px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <input
+          id="recipient-name"
+          name="recipientName"
+          required
+          disabled={pending}
+          maxLength={CERTIFICATE_NAME_LIMIT}
+          onChange={() => setResult(null)}
+          className="min-h-12 min-w-0 flex-1 basis-56 rounded-xl border border-hairline-strong px-3 py-2"
+        />
+        <button
+          disabled={pending}
+          className="min-h-12 rounded-xl bg-signal px-5 py-2 text-[15px] font-semibold text-white hover:bg-sky-deep disabled:opacity-50"
+        >
           {pending ? "Проверяем…" : "Сверить имя"}
         </button>
       </div>
       {result && (
-        <p role="status" className={result === "matched" ? "text-sm text-graphite" : "text-sm text-danger"}>
+        <p
+          role="status"
+          className={
+            result === "matched" ? "text-sm font-semibold text-green-800" : "text-sm font-semibold text-red-700"
+          }
+        >
           {result === "matched" && "Имя и фамилия совпадают с данными KiteGrip."}
           {result === "different" && "Имя и фамилия не совпали с данными KiteGrip."}
           {result === "error" && "Проверка сейчас недоступна. Попробуйте ещё раз."}

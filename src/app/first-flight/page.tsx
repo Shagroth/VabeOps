@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CourseLanding } from "@/components/course/CourseLanding";
 import { COURSES } from "@/content/course-catalog";
-import { FIRST_FLIGHT_TOTALS } from "@/content/first-flight-program";
 
 export const metadata: Metadata = {
   title: "First Flight — курс по ИИ для новичков",
@@ -11,38 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function FirstFlightPage() {
-  return (
-    <CourseLanding
-      course={COURSES.FIRST_FLIGHT}
-      totals={FIRST_FLIGHT_TOTALS}
-      copy={{
-        eyebrow: "First Flight · курс для новичков",
-        titleLine: "Первый полёт",
-        titleLine2: "с ИИ.",
-        titleAccent: "Без кода.",
-        lead: "Пять модулей для тех, кто начинает с нуля. Больше теории простым языком и схема в каждом шаге: как устроены модели, как ставить задачу, как проверять ответ и как не дать инструменту сделать лишнего.",
-        panelTone: "ink",
-        chipTop: "первый запуск",
-        chipBottom: "хватка — твоя",
-        audience: [
-          { title: "Никогда не писал код", detail: "И не придётся. Все задания делаются в обычном чате и в программах, которыми ты уже пользуешься." },
-          { title: "Пользуешься чатом, но не доверяешь", detail: "Разберёмся, где ИИ можно верить на слово, а где нужна проверка и какая именно." },
-          { title: "Слышал про агентов и хочешь понять", detail: "Что это такое, чем отличается от чата и почему им нельзя выдавать все права сразу." },
-        ],
-        programTitle: "Пять модулей от «как это работает» до своей задачи",
-        howText:
-          "Сначала история о том, как что-то пошло не так. Потом теория по шагам, в каждом шаге схема и вопрос с разбором. В конце ты собираешь свой артефакт и забираешь его файлом.",
-        howNodes: [
-          { label: "История", note: "с чего всё началось" },
-          { label: "Теория и схемы", note: "четыре шага простым языком", tone: "sky" },
-          { label: "Вопросы", note: "с разбором ответа" },
-          { label: "Лаборатория", note: "пять полей про твою задачу" },
-          { label: "Артефакт", note: "файл, который остаётся у тебя", tone: "ink" },
-        ],
-        cohortText:
-          "Первые два модуля можно пройти прямо сейчас. Остальные три и проверка домашних работ открываются участникам потока в личном кабинете. После пяти принятых работ можно получить именной сертификат с QR-кодом.",
-        applyLabel: "Подать заявку на курс",
-      }}
-    />
-  );
+  return <CourseLanding course={COURSES.FIRST_FLIGHT} />;
 }
