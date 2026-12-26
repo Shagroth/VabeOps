@@ -370,6 +370,16 @@ function Contrast({ exercise, ...note }: Note & { exercise: Extract<Experiment, 
   const [showSample, setShowSample] = useState(false);
   const ratio = contrastRatio(fg, bg);
   const lowContrast = ratio < 4.5;
+  const sample = (
+    <>
+      <b>Первая чашка</b>
+      <p>
+        Воскресенье, 11:00
+        <br />
+        45&nbsp;₾ за человека
+      </p>
+    </>
+  );
   return (
     <>
       <div className={css.pickers}>
@@ -385,10 +395,7 @@ function Contrast({ exercise, ...note }: Note & { exercise: Extract<Experiment, 
       <div className={css.comparison}>
         <div>
           <span>Контрольный образец</span>
-          <div className={css.sample}>
-            <b>Керамика для начинающих</b>
-            <p>Воскресенье, 11:00 · осталось два места</p>
-          </div>
+          <div className={css.sample}>{sample}</div>
         </div>
         <div>
           <span>Выбранные цвета · {lowContrast && !showSample ? "макет" : "тот же текст"}</span>
@@ -401,10 +408,7 @@ function Contrast({ exercise, ...note }: Note & { exercise: Extract<Experiment, 
                 <span />
               </div>
             ) : (
-              <>
-                <b>Керамика для начинающих</b>
-                <p>Воскресенье, 11:00 · осталось два места</p>
-              </>
+              sample
             )}
           </div>
         </div>
