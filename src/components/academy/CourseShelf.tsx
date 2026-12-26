@@ -43,6 +43,7 @@ export function CourseShelf({ main = false }: { main?: boolean }) {
   const [filter, setFilter] = useState(levels[0]);
   const visible = showcase.filter((key) => filter === levels[0] || COURSE_LIST[key].level === filter);
   const Title = main ? "h1" : "h2";
+  const CardTitle = main ? "h2" : "h3";
   return (
     <section className={css.section} id="courses">
       <div className={css.title}>
@@ -94,7 +95,7 @@ export function CourseShelf({ main = false }: { main?: boolean }) {
                     </span>
                     <span>5 модулей</span>
                   </div>
-                  <h3>{course.title}</h3>
+                  <CardTitle>{course.title}</CardTitle>
                   <p>{course.promise}</p>
                 </div>
               </Link>

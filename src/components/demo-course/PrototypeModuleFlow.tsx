@@ -417,7 +417,12 @@ function ConceptLesson({
         <div className="mt-5 grid min-w-0 gap-4">
           {step.examples.map((example) => (
             <FileCard key={example.label} name={example.label}>
-              <pre className="overflow-x-auto pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted">
+              <pre
+                tabIndex={0}
+                role="region"
+                aria-label={"Пример · " + example.label}
+                className="overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-on-ink pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted"
+              >
                 <code>{example.code}</code>
               </pre>
             </FileCard>
@@ -503,7 +508,7 @@ function LabLesson({
       lead={module.labLead}
     >
       {state.observation && (
-        <aside className="mb-5 rounded-[18px] border border-hairline p-5">
+        <aside aria-label="Наблюдение из тренажёра" className="mb-5 rounded-[18px] border border-hairline p-5">
           <Label>Наблюдение из тренажёра</Label>
           <p className="mt-2 whitespace-pre-wrap text-[15px]">{state.observation}</p>
           <button type="button" onClick={onRemove} className="kg-link mt-3 min-h-10 text-sm">
@@ -586,7 +591,12 @@ function ArtifactLesson({
     >
       <div className="grid min-w-0 gap-5 @min-[760px]/content:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <FileCard name={module.artifactFile} status="ready" className="self-start">
-          <pre className="max-h-[560px] min-w-0 overflow-auto whitespace-pre-wrap break-words pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted">
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label={"Содержимое файла · " + module.artifactFile}
+            className="rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-on-ink max-h-[560px] min-w-0 overflow-auto whitespace-pre-wrap break-words pb-7 pr-6 font-mono text-sm leading-relaxed text-ink-muted"
+          >
             {artifact}
           </pre>
         </FileCard>

@@ -114,7 +114,7 @@ export function ModuleHero(props: Props) {
               </div>
             )}
           </div>
-          <aside className="min-w-0 overflow-hidden rounded-[22px] bg-sky-tint">
+          <aside aria-label="Результат модуля" className="min-w-0 overflow-hidden rounded-[22px] bg-sky-tint">
             <Image
               src={courseImage(courseKey)}
               width={1672}

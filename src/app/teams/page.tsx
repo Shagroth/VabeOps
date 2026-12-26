@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Award, CalendarClock, Download, FileCheck2, Users } from "lucide-react";
+import { Award, ArrowUpRight, Clock3, CalendarClock, Download, FileCheck2, Users } from "lucide-react";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 import { TeamPlanner } from "@/components/academy/TeamPlanner";
@@ -76,6 +76,32 @@ export default function TeamsPage() {
           </a>
         </section>
         <TeamPlanner plans={plans} />
+        <section className={css.demo}>
+          <div>
+            <span className={css.eyebrow}>
+              <Clock3 size={17} /> 5–8 минут · Без регистрации
+            </span>
+            <h2>Дежурная смена</h2>
+            <p>
+              Как инженер проверит совет ИИ, если после релиза выросло число ошибок? Предложите ему разобраться в
+              учебном инциденте и объяснить, что можно доверить агенту.
+            </p>
+            <p>
+              В конце вы получите разбор по восьми критериям. Новое условие для обсуждения поможет проверить, как
+              человек рассуждает за пределами примера.
+            </p>
+            <Link href="/practice/on-call" className={css.button} prefetch={false}>
+              Попробовать тренажёр <ArrowUpRight size={18} aria-hidden />
+            </Link>
+          </div>
+          <Image
+            alt="Рабочее место дежурного"
+            src="/practice/on-call.webp"
+            width={1672}
+            height={941}
+            sizes="(max-width:850px) 93vw, 575px"
+          />
+        </section>
         <section className={css.verify}>
           <h2>Как подтвердить результат</h2>
           <div className={css.steps}>

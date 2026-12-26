@@ -29,6 +29,7 @@
   --sky-on-ink: #9fb4f0;
   --system: #2d5bd2;
   --string: #e2452b;
+  --string-text: #b53722;
   --warn: #e07a3f;
   --hairline: #e2ded5;
   --hairline-strong: #cfc9bc;
@@ -50,12 +51,18 @@
 .bg-ink-raised {
   --system: var(--sky-on-ink);
   --signal-text: var(--sky-on-ink);
+  --string-text: #ff8c73;
 }
 .bg-paper,
 .bg-white,
 .bg-sky-tint {
   --system: #2d5bd2;
   --signal-text: var(--signal);
+  --string-text: #b53722;
+}
+/* Preserve the kite accent in graphics and give small type its own contrast. */
+.text-string {
+  color: var(--string-text);
 }
 .bg-ink .text-signal,
 .bg-ink-raised .text-signal {

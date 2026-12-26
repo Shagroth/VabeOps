@@ -429,3 +429,84 @@
     font-size: 20px;
   }
 }
+
+.demo {
+  margin: 65px auto 0;
+  max-width: 1216px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(110deg, #132545, #0a1734);
+  color: white;
+}
+.demo > div {
+  padding: 38px 0 38px 42px;
+}
+.demo img {
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
+}
+.demo .eyebrow {
+  color: #96efe0;
+}
+.demo h2 {
+  margin: 15px 0 11px;
+  font-size: clamp(32px, 3.6vw, 47px);
+  font-weight: 710;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+.demo p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #e3ebfe;
+  margin-top: 10px;
+}
+.demo .button {
+  background: white;
+  color: #163b8d;
+  margin-top: 21px;
+}
+.demo .button:hover {
+  background: #dbe6ff;
+}
+@media (max-width: 1280px) {
+  .demo {
+    margin-inline: 32px;
+  }
+}
+@media (max-width: 990px) {
+  .demo > div {
+    padding: 25px 4px 25px 28px;
+  }
+}
+@media (max-width: 850px) {
+  .demo {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-top: 42px;
+  }
+  .demo img {
+    mask-image: linear-gradient(0deg, transparent, #000 12%);
+    max-height: 260px;
+    object-fit: contain;
+  }
+  .demo > div {
+    padding: 14px 25px 26px;
+  }
+}
+@media (max-width: 620px) {
+  .demo {
+    margin: 29px 12px 0;
+    border-radius: 21px;
+  }
+  .demo > div {
+    padding: 14px 19px 21px;
+  }
+  .demo .eyebrow {
+    font-size: 14px;
+  }
+}

@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/courses",
     "/learn",
     "/teams",
+    "/practice/on-call",
     "/demo-course/task-contract",
     ...COURSE_KEYS.flatMap((key) => {
       const { path } = COURSE_LIST[key];

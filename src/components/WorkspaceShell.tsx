@@ -119,7 +119,7 @@ export function WorkspaceShell({
         Перейти к содержанию
       </a>
       <div className="mx-auto flex min-h-screen max-w-[1680px]">
-        <aside className="sticky top-0 hidden h-dvh w-[230px] shrink-0 flex-col overflow-y-auto border-r border-[#e3e8f1] bg-white px-4 py-6 lg:flex xl:w-[248px] xl:px-5">
+        <aside aria-label="Разделы кабинета" className="sticky top-0 hidden h-dvh w-[230px] shrink-0 flex-col overflow-y-auto border-r border-[#e3e8f1] bg-white px-4 py-6 lg:flex xl:w-[248px] xl:px-5">
           <Link href={courseLink("/", courseId)} className="mb-10 ml-2">
             <KiteGripLogo size="sm" />
           </Link>
@@ -147,7 +147,7 @@ export function WorkspaceShell({
             </div>
             <div className="hidden items-center gap-3 lg:flex">
               <Link
-                aria-label="Открыть профиль потока"
+                aria-label={email.slice(0, 2).toUpperCase() + " · Открыть профиль потока"}
                 href={courseLink("/stream", courseId)}
                 className="grid size-9 place-items-center rounded-full bg-sky-tint text-sm font-bold text-signal"
               >

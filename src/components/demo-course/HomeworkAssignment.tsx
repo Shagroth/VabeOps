@@ -142,7 +142,12 @@ export function HomeworkAssignmentSection({
                     }
                   />
                 </div>
-                <pre className="overflow-x-auto whitespace-pre-wrap break-words p-5 font-mono text-sm leading-relaxed text-system">
+                <pre
+                  tabIndex={0}
+                  role="region"
+                  aria-label={"Данные задания · " + assignment.code.label}
+                  className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-on-ink overflow-x-auto whitespace-pre-wrap break-words p-5 font-mono text-sm leading-relaxed text-system"
+                >
                   {assignment.code.value}
                 </pre>
               </div>
@@ -202,7 +207,12 @@ export function HomeworkAssignmentSection({
 
         <Reveal className="grid gap-6 @min-[965px]/homework:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <FileCard name="Что сдать" className="self-start">
-            <pre className="overflow-x-auto whitespace-pre pb-6 pr-6 font-mono text-sm leading-relaxed">
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label="Требования к работе"
+              className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-on-ink overflow-x-auto whitespace-pre pb-6 pr-6 font-mono text-sm leading-relaxed"
+            >
               {assignment.deliverables.tree}
             </pre>
             {assignment.deliverables.notes && (
