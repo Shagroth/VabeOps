@@ -1,0 +1,254 @@
+.trigger,
+.close,
+.tabs button,
+.primary,
+.outline {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  border-radius: 12px;
+  transition: background-color 0.15s;
+}
+.trigger {
+  color: var(--signal);
+  padding: 6px 10px;
+  flex: none;
+}
+.trigger:hover,
+.close:hover {
+  background: var(--sky-tint);
+}
+.trigger span {
+  font-size: 12px;
+  border-radius: 8px;
+  background: var(--sky-tint);
+  padding: 3px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.modal {
+  width: min(660px, calc(100vw - 22px));
+  max-width: none;
+  margin: auto;
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  background: white;
+  color: var(--graphite);
+  border: 0;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 24px 80px #0c163f40;
+  overscroll-behavior: contain;
+  text-align: left;
+  font-family: inherit;
+  --pad: clamp(16px, 4vw, 32px);
+}
+.modal::backdrop {
+  background: rgba(12, 20, 47, 0.54);
+  backdrop-filter: blur(4px);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px calc(var(--pad) - 8px) 10px var(--pad);
+  background: white;
+  border-bottom: 1px solid var(--hairline);
+  z-index: 1;
+}
+.bar h2 {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+}
+.close {
+  width: 44px;
+  flex: none;
+}
+.body {
+  padding: 22px var(--pad) var(--pad);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr;
+  gap: 4px;
+  border-radius: 14px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+.tabs button {
+  min-width: 0;
+  color: var(--graphite-soft);
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--signal);
+  color: white;
+}
+.tabs button[aria-pressed="false"]:hover,
+.outline:hover {
+  background: var(--sky-tint);
+}
+.dictionary {
+  display: grid;
+}
+.dictionary div {
+  padding: 18px 0 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+.dictionary dt {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  line-height: 1.25;
+}
+.dictionary dt span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--signal);
+  font-size: 12px;
+  flex: none;
+}
+.dictionary dt span:first-child {
+  height: 29px;
+  width: 30px;
+  background: var(--sky-tint);
+  border-radius: 9px;
+  letter-spacing: 0;
+}
+.dictionary dd {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--graphite-soft);
+  margin-top: 7px;
+  margin-left: 41px;
+}
+.task {
+  display: grid;
+  gap: 19px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: 150px;
+  outline: none;
+}
+.steps {
+  display: flex;
+  gap: 6px;
+}
+.steps span {
+  height: 5px;
+  border-radius: 12px;
+  background: var(--frame);
+  flex: 1;
+}
+.steps [data-current="true"] {
+  background: var(--signal);
+  opacity: 0.5;
+}
+.steps [data-done="true"] {
+  background: var(--signal);
+}
+.task p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--graphite-soft);
+}
+.task .label {
+  color: var(--signal);
+  font-weight: 650;
+  font-size: 14px;
+}
+.task h3 {
+  font-size: clamp(21px, 4.5vw, 27px);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin: 6px 0;
+}
+.reply {
+  background: var(--sky-tint);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.reply b {
+  display: block;
+  color: var(--shade);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.reply p {
+  color: var(--graphite);
+}
+.primary,
+.outline {
+  padding: 11px 17px;
+  min-height: 48px;
+  font-size: 15px;
+}
+.primary {
+  background: var(--signal);
+  color: white;
+}
+.primary:hover {
+  background: var(--sky-deep);
+}
+.outline {
+  border: 1px solid var(--hairline-strong);
+  color: var(--signal);
+}
+.actions,
+.bottom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.actions button {
+  flex: 1 0 auto;
+}
+.bottom {
+  color: var(--signal);
+  gap: 16px;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.bottom small {
+  font-size: 13px;
+  color: var(--graphite-muted);
+  max-width: 42ch;
+  line-height: 1.5;
+}
+@media (max-width: 500px) {
+  .tabs button {
+    font-size: 13px;
+  }
+  .tabs svg {
+    display: none;
+  }
+  .dictionary dd {
+    margin-left: 0;
+  }
+  .primary,
+  .outline {
+    padding: 10px;
+  }
+  .modal {
+    border-radius: 20px;
+  }
+  .bar h2 {
+    font-size: 17px;
+  }
+  .trigger {
+    padding: 6px 0;
+  }
+}

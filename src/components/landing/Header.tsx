@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import type { CourseKey } from "@/content/course-list";
 import { KiteGripLogo } from "@/components/brand/KiteGripLogo";
 
 const NAV = [
-  { href: "/#courses", label: "Курсы" },
-  { href: "/#program", label: "Программа" },
-  { href: "/#practice", label: "Как учимся" },
-  { href: "/#faq", label: "Вопросы" },
-  { href: "/#signin", label: "Войти" },
+  { href: "/learn", label: "Курсы" },
+  { href: "/courses", label: "Мини-курсы" },
+  { href: "/teams", label: "Командам" },
+  { href: "/learn#faq", label: "Вопросы" },
+  { href: "/login", label: "Войти" },
 ];
 
-export function Header() {
+export function Header({ course }: { course?: CourseKey }) {
+  const apply = course ? "/apply?course=" + course : "/apply";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -50,12 +52,16 @@ export function Header() {
 
         <nav className="hidden items-center gap-7 text-base font-medium lg:flex" aria-label="Основная навигация">
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="kg-link">
+            <Link
+              key={item.href}
+              href={item.href === "/login" && course ? "/login?course=" + course : item.href}
+              className="kg-link"
+            >
               {item.label}
             </Link>
           ))}
           <Link
-            href="/#apply"
+            href={apply}
             className="kg-btn inline-flex min-h-11 items-center rounded-full bg-ink px-[22px] font-semibold text-ink-foreground hover:bg-signal"
           >
             Подать заявку
@@ -70,18 +76,30 @@ export function Header() {
           onClick={() => setMenuOpen((v) => !v)}
           className="flex h-11 w-11 flex-col items-center justify-center gap-[7px] rounded-full border-[1.5px] border-graphite lg:hidden"
         >
-          <span className={`h-[1.5px] w-5 bg-graphite transition-transform duration-300 ${menuOpen ? "translate-y-[4.25px] rotate-45" : ""}`} />
-          <span className={`h-[1.5px] w-5 bg-graphite transition-transform duration-300 ${menuOpen ? "-translate-y-[4.25px] -rotate-45" : ""}`} />
+          <span
+            className={`h-[1.5px] w-5 bg-graphite transition-transform duration-300 ${menuOpen ? "translate-y-[4.25px] rotate-45" : ""}`}
+          />
+          <span
+            className={`h-[1.5px] w-5 bg-graphite transition-transform duration-300 ${menuOpen ? "-translate-y-[4.25px] -rotate-45" : ""}`}
+          />
         </button>
       </div>
 
       {menuOpen && (
-        <nav id="mobile-nav" className="border-t border-hairline bg-paper px-5 pb-8 pt-4 sm:px-8 lg:hidden" aria-label="Мобильная навигация">
+        <nav
+          id="mobile-nav"
+          className="border-t border-hairline bg-paper px-5 pb-8 pt-4 sm:px-8 lg:hidden"
+          aria-label="Мобильная навигация"
+        >
           <ul className="flex flex-col">
             {NAV.map((item, i) => (
-              <li key={item.href} className="kg-menu-item border-b border-hairline" style={{ "--i": i } as CSSProperties}>
+              <li
+                key={item.href}
+                className="kg-menu-item border-b border-hairline"
+                style={{ "--i": i } as CSSProperties}
+              >
                 <Link
-                  href={item.href}
+                  href={item.href === "/login" && course ? "/login?course=" + course : item.href}
                   onClick={() => setMenuOpen(false)}
                   className="flex min-h-14 items-center justify-between text-2xl font-extrabold tracking-[-0.02em]"
                 >
@@ -92,7 +110,7 @@ export function Header() {
             ))}
           </ul>
           <Link
-            href="/#apply"
+            href={apply}
             onClick={() => setMenuOpen(false)}
             className="kg-btn kg-menu-item mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-full bg-signal px-7 text-[17px] font-semibold text-signal-ink"
             style={{ "--i": NAV.length } as CSSProperties}

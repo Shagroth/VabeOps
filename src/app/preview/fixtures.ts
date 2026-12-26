@@ -1,7 +1,7 @@
 import type { OverviewData } from "@/components/workspace/dashboard";
 import { MINI_COURSES } from "@/content/courses";
 import { getFeaturedJournal } from "@/content/journal";
-import { COURSES } from "@/content/course-catalog";
+import { COURSES, COURSE_KEYS } from "@/content/course-catalog";
 import { PROGRAM_MODULES } from "@/content/demo-course-program";
 
 const featured = getFeaturedJournal();
@@ -26,19 +26,21 @@ const weeks = PROGRAM_MODULES.map((m, i) => ({
 export const ENROLLED_OVERVIEW: OverviewData = {
   ...base,
   courses: [
-    { id: "preview-cohort", courseTitle: COURSES.ENGINEERS.title, cohortName: "Demo Pilot", weeks },
-    {
-      id: "preview-cohort-ff",
-      courseTitle: COURSES.FIRST_FLIGHT.title,
-      cohortName: "Demo First Flight",
-      weeks: COURSES.FIRST_FLIGHT.modules.map((m) => ({
-        id: `preview-ff-week-${m.number}`,
+    { id: "preview-cohort", key: "ENGINEERS", courseTitle: COURSES.ENGINEERS.title, cohortName: "Demo Pilot", weeks },
+    ...COURSE_KEYS.slice(1).map((key) => ({
+      id: "preview-" + key,
+      key,
+      courseTitle: COURSES[key].title,
+      cohortName: "Группа 01",
+      weeks: COURSES[key].modules.map((m, i) => ({
+        id: `preview-${key}-${m.number}`,
         weekNumber: m.number,
         title: m.shortTitle,
+        task: m.result,
         isOpen: true,
-        status: null,
+        status: STATUS[i],
       })),
-    },
+    })),
   ],
   nextStep: { kind: "revision", week: weeks[1] },
   needsName: true,

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
+  BriefcaseBusiness,
   CircleDashed,
   ClipboardCheck,
   Clock3,
@@ -23,11 +24,15 @@ import {
 } from "lucide-react";
 import type { CourseAccess, OverviewData, WeekRow } from "./dashboard";
 import { formatCertificateDate } from "@/lib/certificates";
+import { CourseSwitcher } from "./CourseSwitcher";
+import { COURSE_LIST, courseImage } from "@/content/course-list";
+import { courseLink } from "@/lib/course-navigation";
+import css from "./Board.module.css";
 import { ClaimCertificate } from "./ClaimCertificate";
 
 const panel = "rounded-[20px] border border-[#e1e6f0] bg-white";
 const action =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2956d5] px-4 text-[14px] font-semibold text-white hover:bg-[#1541b5]";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-signal px-4 text-[14px] font-semibold text-white hover:bg-sky-deep";
 const num = (n: number) => String(n).padStart(2, "0");
 const moduleUrl = (w: WeekRow) => "/modules/" + w.id + (w.status ? "#review" : w.position ? "#lesson" : "");
 const labels = { ACCEPTED: "Принято", SUBMITTED: "На проверке", NEEDS_REVISION: "Доработать" };
@@ -95,7 +100,7 @@ function LessonCard({ week: w }: { week: WeekRow }) {
         ? "bg-emerald-50 text-emerald-700"
         : w.status === "SUBMITTED"
           ? "bg-violet-50 text-violet-700"
-          : "bg-blue-50 text-blue-700";
+          : "bg-sky-tint text-signal";
   const state = !w.isOpen
     ? "Закрыт"
     : labels[w.status as keyof typeof labels] || (w.position ? "В процессе" : "Открыт");
@@ -108,7 +113,7 @@ function LessonCard({ week: w }: { week: WeekRow }) {
           {state}
         </span>
       </div>
-      <h3 className="mt-3 text-[16px] leading-snug font-bold tracking-[-.018em]">{w.title}</h3>
+      <h3 className="mt-3 [overflow-wrap:anywhere] text-[16px] leading-snug font-bold tracking-[-.018em]">{w.title}</h3>
       {w.isOpen && (
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#647087]">
           {(revision && w.feedback) || w.task}
@@ -126,7 +131,7 @@ function LessonCard({ week: w }: { week: WeekRow }) {
                     ? w.steps + " шагов"
                     : "К уроку")}
           </span>
-          <ArrowUpRight size={16} className="group-hover:text-blue-700" />
+          <ArrowUpRight size={16} className="group-hover:text-signal" />
         </div>
       )}
     </>
@@ -134,7 +139,7 @@ function LessonCard({ week: w }: { week: WeekRow }) {
   return w.isOpen ? (
     <Link
       href={moduleUrl(w)}
-      className={`${panel} group block p-4 transition hover:border-blue-300 hover:shadow-sm focus-visible:ring-2 xl:p-5`}
+      className={`${panel} group block p-4 transition hover:border-signal hover:shadow-sm focus-visible:ring-2 xl:p-5`}
     >
       {content}
     </Link>
@@ -144,7 +149,10 @@ function LessonCard({ week: w }: { week: WeekRow }) {
 }
 
 function Board({ course }: { course: CourseAccess }) {
-  const [list, setList] = useState(false);
+  const illustrated = course.key !== "ENGINEERS";
+  const flip = course.key === "RAG_ENGINEERING" || course.key === "DESIGNERS";
+  const scale = flip || course.key === "AI_ENGINEERING";
+  const [list, setList] = useState(course.key === "FIRST_FLIGHT" || course.key === "DESIGNERS");
   const weeks = course.weeks;
   const todo = weeks
     .filter((w) => !w.status || w.status === "NEEDS_REVISION")
@@ -164,17 +172,30 @@ function Board({ course }: { course: CourseAccess }) {
   const waiting = target?.status === "SUBMITTED";
   const percentage = weeks.length ? Math.round((100 * done.length) / weeks.length) : 0;
   const groups = [
-    { name: "К выполнению", rows: todo, dot: "bg-[#3165eb]" },
+    { name: "К выполнению", rows: todo, dot: "bg-signal" },
     { name: "На проверке", rows: pending, dot: "bg-[#9366dc]" },
     { name: "Принято", rows: done, dot: "bg-[#169873]" },
   ];
   return (
     <>
-      <div className="grid gap-4 xl:grid-cols-[1fr_310px]">
-        <section className="relative isolate overflow-hidden rounded-[22px] bg-[linear-gradient(115deg,#183bb0_0%,#2c5de3_63%,#427df1_100%)] p-6 text-white sm:p-8">
-          <KiteSky />
-          <div className="relative flex h-full flex-col items-start sm:max-w-[65%]">
-            <span className="flex items-center gap-2 text-[13px] font-medium text-blue-100">
+      <div className={css.head + (flip ? " " + css.flip : "")}>
+        <section className={css.hero + (illustrated ? " " + css.illustrated : "")}>
+          {illustrated ? (
+            <div className={css.art}>
+              <Image
+                src={courseImage(course.key)}
+                alt=""
+                fill
+                sizes="(max-width:640px) 100vw, 460px"
+                unoptimized
+                loading="eager"
+              />
+            </div>
+          ) : (
+            <KiteSky />
+          )}
+          <div className={css.story}>
+            <span className={css.label}>
               <BookOpen size={16} />
               {target
                 ? "Модуль " +
@@ -192,7 +213,7 @@ function Board({ course }: { course: CourseAccess }) {
             <h2 className="mt-4 text-[clamp(24px,2.3vw,34px)] leading-[1.13] font-bold tracking-[-.035em]">
               {target?.title || (percentage === 100 ? "Все работы приняты" : "Ожидаем открытия уроков")}
             </h2>
-            <p className="mt-2 mb-6 line-clamp-2 text-[14px] leading-relaxed text-[#e4ebff]">
+            <p className="mt-2 mb-6 line-clamp-2 text-[14px] leading-relaxed">
               {target
                 ? (revision && target.feedback) ||
                   (waiting && "Работа отправлена. Результат появится в разборах.") ||
@@ -205,8 +226,11 @@ function Board({ course }: { course: CourseAccess }) {
                   : "Здесь появится ближайший доступный урок."}
             </p>
             <Link
-              href={target ? moduleUrl(target) : percentage === 100 ? "/?view=certificates" : "/modules"}
-              className="mt-auto inline-flex min-h-11 items-center gap-4 rounded-xl bg-white px-5 text-sm font-bold text-[#1f48b6] hover:bg-blue-50"
+              href={
+                target
+                  ? moduleUrl(target)
+                  : courseLink(percentage === 100 ? "/?view=certificates" : "/modules", course.id)
+              }
             >
               {revision
                 ? "К доработке"
@@ -223,46 +247,73 @@ function Board({ course }: { course: CourseAccess }) {
             </Link>
           </div>
         </section>
-        <section className={`${panel} flex flex-col justify-between gap-4 p-6`}>
+        <section className={css.progress}>
           <h2 className="text-[17px] font-bold tracking-tight">Прогресс курса</h2>
-          <div className="flex items-center gap-5">
-            <div className="relative grid size-[96px] shrink-0 place-items-center">
-              <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="43" fill="none" stroke="#edf1f9" strokeWidth="9" />
-                {percentage > 0 && (
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="43"
-                    fill="none"
-                    stroke="#305fdd"
-                    strokeLinecap="round"
-                    strokeWidth="9"
-                    pathLength="100"
-                    strokeDasharray={percentage + " 100"}
-                  />
-                )}
-              </svg>
-              <strong className="text-[22px] tracking-tight">{percentage}%</strong>
-            </div>
+          {scale ? (
             <div>
-              <strong className="text-[22px] tracking-tight">
-                {done.length} из {weeks.length}
-              </strong>
-              <p className="text-sm text-slate-600">работ принято</p>
+              <div className="flex items-baseline justify-between gap-2">
+                <strong className="text-[32px] tracking-tight">{percentage}%</strong>
+                <p className="text-sm text-slate-600">
+                  Принято {done.length} из {weeks.length}
+                </p>
+              </div>
+              <div className={css.scale} aria-hidden="true">
+                {weeks.map((w) => (
+                  <i key={w.id} data-state={w.status || "OPEN"} />
+                ))}
+              </div>
+              <p className="text-sm text-slate-600">На проверке · {pending.length}</p>
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center gap-5">
+              <div className="relative grid size-[96px] shrink-0 place-items-center">
+                <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="43" fill="none" stroke="#edf1f9" strokeWidth="9" />
+                  {percentage > 0 && (
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="43"
+                      fill="none"
+                      stroke="var(--signal)"
+                      strokeLinecap="round"
+                      strokeWidth="9"
+                      pathLength="100"
+                      strokeDasharray={percentage + " 100"}
+                    />
+                  )}
+                </svg>
+                <strong className="text-[22px] tracking-tight">{percentage}%</strong>
+              </div>
+              <div>
+                <strong className="text-[22px] tracking-tight">
+                  {done.length} из {weeks.length}
+                </strong>
+                <p className="text-sm text-slate-600">работ принято</p>
+              </div>
+            </div>
+          )}
           <Link
-            href="/?view=certificates"
-            className="flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-medium text-[#274fb9]"
+            href={courseLink("/?view=certificates", course.id)}
+            className="flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-medium text-signal"
           >
             <Award size={18} />
             Мои сертификаты <ArrowRight className="ml-auto" size={16} />
           </Link>
         </section>
       </div>
+      {illustrated && (
+        <Link className={css.project} href={courseLink("/modules", course.id)}>
+          <BriefcaseBusiness size={22} />
+          <span>
+            <b>Проект курса</b>
+            {COURSE_LIST[course.key].project}
+          </span>
+          <ArrowRight className="ml-auto" size={18} />
+        </Link>
+      )}
       <section>
-        <div className="mb-5 flex items-center justify-between gap-2">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[23px] font-bold tracking-[-.03em]">Практика</h2>
           <div className="flex rounded-xl border border-slate-200 bg-white p-1 text-[13px] font-medium">
             {[
@@ -274,7 +325,7 @@ function Board({ course }: { course: CourseAccess }) {
                 key={name}
                 aria-pressed={list === !!i}
                 onClick={() => setList(!!i)}
-                className="flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-slate-600 aria-pressed:bg-[#eaf0ff] aria-pressed:text-[#234fca]"
+                className="flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-slate-600 aria-pressed:bg-sky-tint aria-pressed:text-signal"
               >
                 <Icon size={15} />
                 {name}
@@ -316,46 +367,45 @@ function Board({ course }: { course: CourseAccess }) {
           </div>
         )}
       </section>
+      {course.hasPortfolio && (
+        <section className={panel + " flex flex-wrap items-center justify-between gap-x-5 gap-y-3 p-5"}>
+          <div className="min-w-0 flex-1 basis-72">
+            <h2 className="font-bold tracking-tight">Моё портфолио</h2>
+            <p className="mt-1 max-w-[66ch] text-sm leading-relaxed text-slate-600">
+              В файле будут твои принятые работы из открытых модулей этого курса. Проверь текст и ссылки перед тем, как
+              делиться.
+            </p>
+          </div>
+          <a className={action} href={"/api/portfolio/" + course.id} download>
+            <Download size={17} />
+            Скачать работы .md
+          </a>
+        </section>
+      )}
     </>
   );
 }
 
 export function StudyBoard({ data }: { data: OverviewData }) {
   const { courses, view = "overview", certificates = [] } = data;
-  const [id, choose] = useState(data.initialId || courses[0]?.id);
+  const id = data.initialId;
   const course = courses.find((c) => c.id === id) || courses[0];
   const session = course?.session || (course?.session === undefined ? data.nextSession : null);
   const reviews = course?.weeks.filter((w) => w.isOpen && w.status) || [];
   const isCert = view === "certificates";
   return (
-    <div className="flex flex-col gap-7 sm:gap-8">
+    <div className="[overflow-wrap:anywhere] flex flex-col gap-7 sm:gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[clamp(28px,3vw,36px)] leading-tight font-bold tracking-[-.04em]">
           {isCert ? "Мои сертификаты" : view === "feedback" ? "Разборы работ" : "Моя доска"}
         </h1>
-        {!isCert && course && (
-          <div className="relative flex w-full items-center gap-2 sm:w-auto">
-            <select
-              aria-label="Выбор курса"
-              value={course.id}
-              onChange={(e) => choose(e.target.value)}
-              className="min-h-11 w-full max-w-full appearance-none rounded-xl border border-[#dbe1ec] bg-white pr-10 pl-4 text-sm font-medium sm:max-w-[390px]"
-            >
-              {courses.map((c) => (
-                <option value={c.id} key={c.id}>
-                  {c.courseTitle} · {c.cohortName}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3" size={17} />
-          </div>
-        )}
+        {!isCert && course && <CourseSwitcher courses={courses} current={course.id} feedback={view === "feedback"} />}
       </div>
       {isCert && (
         <>
           {certificates.map((c) => (
             <article key={c.id} className={panel + " flex flex-wrap items-center gap-5 p-6"}>
-              <Award size={42} className="text-blue-600" />
+              <Award size={42} className="text-signal" />
               <div className="mr-auto">
                 <h2 className="text-xl font-bold">{c.courseTitle}</h2>
                 <p className="text-sm text-slate-500">Выдан {formatCertificateDate(c.issuedAt)}</p>
@@ -372,7 +422,7 @@ export function StudyBoard({ data }: { data: OverviewData }) {
           {courses
             .filter((c) => !certificates.some((x) => x.cohortId === c.id))
             .map((c) => (
-              <article key={c.id} className={panel + " p-6"}>
+              <article data-academy={COURSE_LIST[c.key].art} key={c.id} className={panel + " p-6"}>
                 <h2 className="text-xl font-bold">
                   {c.courseTitle} · {c.cohortName}
                 </h2>
@@ -383,7 +433,7 @@ export function StudyBoard({ data }: { data: OverviewData }) {
                 {c.accepted === 5 ? (
                   <ClaimCertificate cohortId={c.id} name={data.name || ""} />
                 ) : (
-                  <Link href="/modules" className="text-sm font-semibold text-signal">
+                  <Link href={courseLink("/modules", c.id)} className="text-sm font-semibold text-signal">
                     Перейти к урокам →
                   </Link>
                 )}
@@ -398,8 +448,8 @@ export function StudyBoard({ data }: { data: OverviewData }) {
       {view === "feedback" &&
         (reviews.length ? (
           reviews.map((w) => (
-            <Link key={w.id} href={moduleUrl(w)} className={panel + " block p-6 hover:border-blue-400"}>
-              <span className="flex items-center gap-2 text-sm font-medium text-blue-700">
+            <Link key={w.id} href={moduleUrl(w)} className={panel + " block p-6 hover:border-signal"}>
+              <span className="flex items-center gap-2 text-sm font-medium text-signal">
                 <ClipboardCheck size={16} />
                 {labels[w.status as keyof typeof labels]} · {w.agent ? "ИИ-разбор" : "Практика"}{" "}
                 {w.score && " · " + w.score}
@@ -421,12 +471,18 @@ export function StudyBoard({ data }: { data: OverviewData }) {
               {session.label} · {session.when}
             </a>
           )}
-          <Link className={panel + " flex items-center gap-3 p-5 font-semibold"} href="/?view=feedback">
+          <Link
+            className={panel + " flex items-center gap-3 p-5 font-semibold"}
+            href={courseLink("/?view=feedback", course?.id)}
+          >
             <MessageSquareText size={20} className="text-signal" />
             Разборы работ
             <ArrowRight size={16} className="ml-auto" />
           </Link>
-          <Link className={panel + " flex items-center gap-3 p-5 font-semibold"} href="/stream">
+          <Link
+            className={panel + " flex items-center gap-3 p-5 font-semibold"}
+            href={courseLink("/stream", course?.id)}
+          >
             <FileCheck2 size={20} className="text-signal" />
             {data.needsName ? "Заполнить профиль" : "Встречи и обсуждения"}
             <ArrowRight size={16} className="ml-auto" />

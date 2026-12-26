@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Onest, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "./academy.css";
 
 const onest = Onest({
   variable: "--font-sans",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s — KiteGrip",
   },
   description:
-    "KiteGrip учит работать с ИИ-агентами так, чтобы результат оставался твоим: постановка задачи, context engineering, MCP, guardrails и проверка по существу.",
+    "Шесть практических курсов по ИИ для новичков, дизайнеров и инженеров. Тренажёры, проекты с обратной связью и проверяемый сертификат. Два модуля каждого курса открыты.",
   applicationName: "KiteGrip",
   openGraph: {
     type: "website",
@@ -32,17 +33,15 @@ export const metadata: Metadata = {
     siteName: "KiteGrip",
     title: "KiteGrip — Let it fly. Keep your grip.",
     description:
-      "ИИ летит быстро. Хватка — твоя. Школа работы с ИИ-агентами: практика на своих задачах, разборы и проверяемый сертификат.",
+      "Начни с первой задачи или собери своего агента. Шесть курсов с интерактивными уроками и практическими проектами.",
     url: "/",
+    images: ["/academy/engineering.webp"],
   },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="ru"
-      className={`${onest.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
+    <html lang="ru" className={`${onest.variable} ${jetbrainsMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

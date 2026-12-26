@@ -1,5 +1,6 @@
 "use client";
 
+import css from "./School.module.css";
 import { useActionState } from "react";
 import { issueCertificate } from "@/app/admin/certificate-actions";
 import { CERTIFICATE_NAME_LIMIT } from "@/lib/certificates";
@@ -17,12 +18,16 @@ export function IssueCertificateForm({ enrollmentId, name }: { enrollmentId: str
         placeholder="Имя и фамилия для сертификата"
         defaultValue={name}
         maxLength={CERTIFICATE_NAME_LIMIT}
-        className="min-w-56 rounded border border-black/15 p-1"
+        className="min-w-0 flex-1 basis-60"
       />
-      <button disabled={pending} className="rounded border border-black/15 px-2 py-1 hover:bg-black/5 disabled:opacity-50">
+      <button disabled={pending} className={css.primary}>
         {pending ? "Выдаём…" : "Выдать сертификат"}
       </button>
-      {error && <p role="alert" className="basis-full text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="basis-full text-danger">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

@@ -60,6 +60,10 @@ enum ApplicationStatus {
 enum CourseKey {
   ENGINEERS
   FIRST_FLIGHT
+  AI_ENGINEERING
+  RAG_ENGINEERING
+  PRODUCTION_AGENTS
+  DESIGNERS
 }
 
 enum SubmissionStatus {

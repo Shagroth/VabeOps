@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COURSE_KEYS, COURSE_LIST } from "@/content/course-list";
 import { MINI_COURSES } from "@/content/courses";
 import { EVENTS } from "@/content/events";
 import { RECORDINGS } from "@/content/recordings";
@@ -13,10 +14,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
     "",
     "/courses",
-    "/demo-course",
-    "/first-flight",
-    "/first-flight/1",
-    "/first-flight/2",
+    "/learn",
+    "/teams",
+    "/demo-course/task-contract",
+    ...COURSE_KEYS.flatMap((key) => {
+      const { path } = COURSE_LIST[key];
+      return [path, path + "/1", path + "/2"];
+    }),
     "/journal",
     "/signals",
     "/comics",

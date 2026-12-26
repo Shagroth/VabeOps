@@ -1,3 +1,4 @@
+import { requestedWithoutAccess, selectEnrollment } from "@/lib/course-navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { WorkspaceShell } from "@/components/WorkspaceShell";
@@ -10,7 +11,7 @@ import { getCourse } from "@/content/course-catalog";
 import { pickNextStep, type NextStep } from "@/lib/next-step";
 
 const TYPE_LABEL: Record<string, string> = {
-  KICKOFF: "Кикофф",
+  KICKOFF: "Знакомство",
   MIDPOINT: "Середина",
   FINAL: "Финал",
 };
@@ -18,14 +19,14 @@ const TYPE_LABEL: Record<string, string> = {
 import { countAcceptedCertificateModules } from "@/lib/certificates";
 import { totalMaxScore } from "@/lib/homework-scoring";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string; course?: string }> }) {
   const session = await auth();
 
   if (!session?.user) {
     return <PublicLanding />;
   }
 
-  const { view: requested } = await searchParams;
+  const { view: requested, course: requestedCourse } = await searchParams;
   const view = requested === "certificates" || requested === "feedback" ? requested : "overview";
   const userId = session.user.id;
   const isAdmin = session.user.role === "ADMIN";
@@ -34,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   // to. Newest cohort first: it drives "next step" and the breadcrumb.
   const enrollments = await prisma.enrollment.findMany({
     where: { userId },
-    orderBy: { cohort: { startDate: "desc" } },
+    orderBy: [{ cohort: { startDate: "desc" } }, { cohortId: "asc" }],
     include: {
       progress: { select: { moduleId: true, step: true, updatedAt: true }, orderBy: { updatedAt: "desc" } },
       cohort: {
@@ -54,6 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           select: {
             moduleId: true,
             status: true,
+            _count: { select: { versions: true } },
             feedback: {
               orderBy: { createdAt: "desc" },
               take: 1,
@@ -84,6 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     const live = e.cohort.liveSessions.find((s) => s.scheduledAt > now);
     return {
       id: e.cohort.id,
+      key: e.cohort.course,
       courseTitle: course.title,
       cohortName: e.cohort.name,
       session: live
@@ -98,6 +101,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             link: live.link,
           }
         : null,
+      hasPortfolio: e.cohort.modules.some((m) => {
+        const sub = byModule.get(m.id);
+        return m.isOpen && sub?.status === "ACCEPTED" && sub._count.versions > 0;
+      }),
       accepted: countAcceptedCertificateModules(
         e.cohort.modules.map((m) => ({
           ...m,
@@ -135,15 +142,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const nextStep: NextStep | null =
     steps.find((s) => s.kind === "revision") ?? steps.find((s) => s.kind === "start") ?? steps[0] ?? null;
 
-  const initialId =
+  const preferredId =
     nextStep && "week" in nextStep
       ? courses.find((c) => c.weeks.some((w) => w.id === nextStep.week.id))?.id
       : undefined;
+  const selected = selectEnrollment(enrollments, requestedCourse, preferredId);
+  const initialId = selected?.cohort.id;
   const featured = getFeaturedJournal();
 
   return (
     <WorkspaceShell
       active={view}
+      courseId={initialId}
+      courseKey={selected?.cohort.course}
       email={session.user.email ?? ""}
       canAccessStudio={canAccessStudio(session.user.role)}
       canReviewSubmissions={canReviewSubmissions(session.user.role)}
@@ -152,13 +163,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         data={{
           courses,
           certificates,
-          nextStep,
+          nextStep: selected ? steps[enrollments.indexOf(selected)] : null,
           needsName: !me?.name,
           nextSession: null,
           view,
           initialId,
           name: me?.name || "",
-          pending: applications.map((a) => getCourse(a.course).title),
+          pending: [...new Set(applications.map((a) => a.course))].filter((key) => !courses.some((c) => c.key === key)),
+          requested: requestedWithoutAccess(enrollments, requestedCourse),
           miniCourses: MINI_COURSES,
           journal: { href: `/journal/${featured.slug}`, title: featured.title, dek: featured.dek },
           isAdmin,

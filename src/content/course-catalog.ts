@@ -1,17 +1,14 @@
 // One place that knows which courses exist and where their content lives.
 // A cohort names its course (Cohort.course in schema.prisma); the keys here
 // must match that enum. No Prisma or Next imports: unit-testable.
-import {
-  PROGRAM_MODULES,
-  getPrototypeModule,
-  type PrototypeModule,
-} from "./demo-course-program.ts";
+import { PROGRAM_MODULES, getPrototypeModule, type PrototypeModule } from "./demo-course-program.ts";
 import {
   HOMEWORK_PASS_SCORE,
   HOMEWORK_SCORING,
   getHomeworkAssignment,
   type HomeworkAssignment,
 } from "./demo-course-homework.ts";
+import { academyTracks } from "./academy/tracks.ts";
 import { PUBLIC_DEMO_MODULES } from "./demo-access.ts";
 import { FIRST_FLIGHT_MODULES, getFirstFlightModule } from "./first-flight-program.ts";
 import { FIRST_FLIGHT_PASS_SCORE, FIRST_FLIGHT_SCORING, getFirstFlightHomework } from "./first-flight-homework.ts";
@@ -98,7 +95,11 @@ const firstFlight: CourseDefinition = {
   },
 };
 
-export const COURSES: Record<CourseKey, CourseDefinition> = { ENGINEERS: engineers, FIRST_FLIGHT: firstFlight };
+export const COURSES: Record<CourseKey, CourseDefinition> = {
+  ENGINEERS: engineers,
+  FIRST_FLIGHT: firstFlight,
+  ...academyTracks,
+};
 
 /** Unknown or missing keys fall back to the engineers' course, which every older cohort ran. */
 export function getCourse(key: unknown): CourseDefinition {

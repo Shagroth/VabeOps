@@ -1,41 +1,61 @@
-import type { ScoringCriterion } from "@/content/course-catalog";
+"use client";
 
-/**
- * Rubric score inputs for a review form — named `score-0`..`score-N` in
- * rubric order, read server-side via src/lib/homework-scoring.ts
- * (parseScores). Optional, all-or-nothing: leave every field blank to
- * skip scoring this review entirely.
- */
+import { useState } from "react";
+import type { ScoringCriterion } from "@/content/course-catalog";
+import { totalMaxScore } from "@/lib/homework-scoring";
+import css from "./School.module.css";
+
 export function ScoreInputs({
   rubric,
-  defaultScores,
+  pass,
+  pending,
 }: {
-  /** The rubric of the course the submission belongs to. */
   rubric: readonly ScoringCriterion[];
-  defaultScores?: readonly number[] | null;
+  pass: number;
+  pending: boolean;
 }) {
+  const [scores, setScores] = useState<string[]>(() => rubric.map(() => ""));
+  const total = scores.reduce((sum, input) => sum + Number(input), 0);
+  const partial = scores.some(Boolean) && !scores.every(Boolean);
+  if (!rubric.length) return null;
   return (
-    <fieldset className="flex flex-col gap-2 rounded border border-black/10 p-3">
-      <legend className="px-2 text-xs font-medium text-black/60">
-        Баллы по рубрике (опционально — заполни все поля сразу или оставь пустыми)
-      </legend>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <fieldset className="min-w-0" disabled={pending}>
+      <legend className="mb-1 text-base font-semibold">Баллы по критериям</legend>
+      <p className={css.muted + " mb-3"}>Оценка по желанию. Заполни все критерии или оставь их пустыми.</p>
+      <div className={css.grid + " !gap-3"}>
         {rubric.map((criterion, i) => (
-          <label key={criterion.label} className="flex flex-col gap-1 text-xs">
-            <span>
-              {criterion.label} <span className="text-black/40">(макс {criterion.points})</span>
+          <label key={criterion.label} className={css.flat + " flex min-w-0 items-start justify-between gap-3"}>
+            <span className="min-w-0 text-sm font-semibold">
+              {criterion.label}
+              <span className={css.muted + " mt-1 block"}>{criterion.detail}</span>
             </span>
-            <input
-              type="number"
-              name={`score-${i}`}
-              min={0}
-              max={criterion.points}
-              step={1}
-              defaultValue={defaultScores?.[i] ?? ""}
-              className="rounded border border-black/15 p-1.5 text-sm"
-            />
+            <span className="flex shrink-0 flex-col items-center gap-1">
+              <input
+                type="number"
+                name={"score-" + i}
+                min={0}
+                max={criterion.points}
+                step={1}
+                value={scores[i]}
+                onChange={(e) => setScores(scores.map((v, k) => (i === k ? e.target.value : v)))}
+                className="w-[68px] text-center"
+                aria-label={criterion.label + " из " + criterion.points}
+              />
+              <span className={css.muted}>из {criterion.points}</span>
+            </span>
           </label>
         ))}
+      </div>
+      <div className={css.line + " mt-3"}>
+        <span className={css.help}>
+          Проходной балл · {pass} из {totalMaxScore(rubric)}
+        </span>
+        <span
+          className={partial || (scores.some(Boolean) && total < pass) ? css.attention : css.badge}
+          aria-live="polite"
+        >
+          {partial ? "Заполни все критерии" : scores.some(Boolean) ? "Итого · " + total : "Без баллов"}
+        </span>
       </div>
     </fieldset>
   );

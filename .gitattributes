@@ -1,0 +1,6 @@
+# Preserve cross-reference offsets, compressed files, image bytes and font tables
+# when moving between Windows workstations and Linux deploys.
+*.pdf binary
+*.zip binary
+*.webp binary
+*.ttf binary

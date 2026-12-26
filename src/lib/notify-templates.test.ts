@@ -10,7 +10,7 @@ test("buildSubmissionNotifyEmail names the participant, week, and a direct revie
     moduleId: "mod-1",
     siteUrl: "https://vabeops.example.com",
   });
-  assert.match(subject, /неделя 2/i);
+  assert.match(subject, /модулю 2/i);
   assert.match(text, /person@example\.com/);
   assert.match(text, /Context engineering/);
   assert.match(text, /https:\/\/vabeops\.example\.com\/admin\/modules\/mod-1/);
@@ -38,7 +38,7 @@ test("buildFeedbackNotifyEmail reflects ACCEPTED and includes the feedback text"
   });
   assert.match(subject, /принята/);
   assert.match(text, /Отличная работа/);
-  assert.match(text, /https:\/\/vabeops\.example\.com\/modules\/mod-3#submission/);
+  assert.match(text, /https:\/\/vabeops\.example\.com\/modules\/mod-3\?review=1#review/);
 });
 
 test("buildFeedbackNotifyEmail reflects NEEDS_REVISION", () => {
@@ -77,7 +77,7 @@ test("buildFeedbackNotifyEmail omits the score block when none is given", () => 
     feedbackText: "",
     siteUrl: "https://vabeops.example.com",
   });
-  assert.doesNotMatch(text, /Балл:/);
+  assert.doesNotMatch(text, /Оценка ·/);
 });
 
 test("buildFeedbackNotifyEmail omits the feedback block entirely when there is no comment", () => {
@@ -89,5 +89,5 @@ test("buildFeedbackNotifyEmail omits the feedback block entirely when there is n
     feedbackText: "   ",
     siteUrl: "https://vabeops.example.com",
   });
-  assert.doesNotMatch(text, /Комментарий автора/);
+  assert.doesNotMatch(text, /Комментарий наставника/);
 });

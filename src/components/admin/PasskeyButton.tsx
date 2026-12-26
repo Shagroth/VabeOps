@@ -4,7 +4,13 @@ import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import { startAuthentication, startRegistration } from "passkey-browser";
 
-export function PasskeyButton({ register = false }: { register?: boolean }) {
+export function PasskeyButton({
+  register = false,
+  destination = "/admin",
+}: {
+  register?: boolean;
+  destination?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -24,7 +30,7 @@ export function PasskeyButton({ register = false }: { register?: boolean }) {
       const optionsJSON = await post("start");
       const proof = register ? await startRegistration({ optionsJSON }) : await startAuthentication({ optionsJSON });
       await post("finish", proof);
-      router.replace("/admin");
+      if (!register) router.replace(destination);
       router.refresh();
       setBusy(false);
     } catch {
@@ -38,7 +44,7 @@ export function PasskeyButton({ register = false }: { register?: boolean }) {
         type="button"
         onClick={run}
         disabled={busy}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-signal px-4 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 py-3 text-[15px] font-semibold text-white hover:bg-sky-deep disabled:opacity-60 sm:w-auto"
       >
         <KeyRound size={17} />
         {busy ? "Подтверди на устройстве…" : register ? "Добавить ключ доступа" : "Войти ключом доступа"}

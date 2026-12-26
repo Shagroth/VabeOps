@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { KiteGripLogo } from "@/components/brand/KiteGripLogo";
+import { COURSE_LIST, type CourseKey } from "@/content/course-list";
+import { courseLink } from "@/lib/course-navigation";
 import { signOut } from "@/auth";
 
 type NavKey = "overview" | "program" | "stream" | "admin" | "certificates" | "feedback";
@@ -30,6 +32,7 @@ const learn: Entry[] = [
   ["/stream", "Мой поток", Users, "stream"],
 ];
 const more: Entry[] = [
+  ["/learn", "Все курсы", Layers3],
   ["/courses", "Мини-курсы", Library],
   ["/journal", "Журнал", NotebookText],
   ["/events", "Встречи", BookOpenCheck],
@@ -41,6 +44,8 @@ export function WorkspaceShell({
   canAccessStudio,
   canReviewSubmissions = false,
   breadcrumb,
+  courseId,
+  courseKey,
   children,
 }: {
   active: NavKey;
@@ -48,6 +53,8 @@ export function WorkspaceShell({
   canAccessStudio: boolean;
   canReviewSubmissions?: boolean;
   breadcrumb?: string;
+  courseId?: string;
+  courseKey?: CourseKey;
   children: React.ReactNode;
 }) {
   const admin = canReviewSubmissions && canAccessStudio;
@@ -71,9 +78,9 @@ export function WorkspaceShell({
                 {items.map(([url, title, Icon, key]) => (
                   <Link
                     key={url}
-                    href={url}
+                    href={items === learn ? courseLink(url, courseId) : url}
                     aria-current={active === key ? "page" : undefined}
-                    className={`mb-1 flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors ${active === key ? "bg-[#eaf0ff] text-[#244cca]" : "text-[#49556c] hover:bg-slate-100"}`}
+                    className={`mb-1 flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors ${active === key ? "bg-sky-tint text-signal" : "text-[#49556c] hover:bg-slate-100"}`}
                   >
                     <Icon size={18} strokeWidth={1.8} />
                     {title}
@@ -104,24 +111,27 @@ export function WorkspaceShell({
     </>
   );
   return (
-    <div className="w-full flex-1 bg-[#f5f7fb] text-[#17233d]">
+    <div
+      data-academy={COURSE_LIST[courseKey ?? "ENGINEERS"].art}
+      className="w-full flex-1 bg-[var(--surface)] text-[#17233d]"
+    >
       <a className="sr-only focus:not-sr-only" href="#main-content">
         Перейти к содержанию
       </a>
       <div className="mx-auto flex min-h-screen max-w-[1680px]">
         <aside className="sticky top-0 hidden h-dvh w-[230px] shrink-0 flex-col overflow-y-auto border-r border-[#e3e8f1] bg-white px-4 py-6 lg:flex xl:w-[248px] xl:px-5">
-          <Link href="/" className="mb-10 ml-2">
+          <Link href={courseLink("/", courseId)} className="mb-10 ml-2">
             <KiteGripLogo size="sm" />
           </Link>
           {nav}
         </aside>
         <main id="main-content" className="min-w-0 flex-1">
           <header className="relative z-30 flex min-h-[68px] items-center justify-between gap-3 border-b border-[#e3e8f1] bg-white px-5 sm:px-8 xl:px-12">
-            <Link href="/" className="lg:hidden">
+            <Link href={courseLink("/", courseId)} className="lg:hidden">
               <KiteGripLogo size="sm" />
             </Link>
             <div className="hidden min-w-0 items-center gap-3 text-sm text-slate-500 lg:flex">
-              <Link href="/" className="shrink-0 hover:text-signal">
+              <Link href={courseLink("/", courseId)} className="shrink-0 hover:text-signal">
                 Личный кабинет
               </Link>
               <ChevronRight size={14} />
@@ -138,8 +148,8 @@ export function WorkspaceShell({
             <div className="hidden items-center gap-3 lg:flex">
               <Link
                 aria-label="Открыть профиль потока"
-                href="/stream"
-                className="grid size-9 place-items-center rounded-full bg-[#e1eaff] text-sm font-bold text-[#244cca]"
+                href={courseLink("/stream", courseId)}
+                className="grid size-9 place-items-center rounded-full bg-sky-tint text-sm font-bold text-signal"
               >
                 {email.slice(0, 2).toUpperCase()}
               </Link>

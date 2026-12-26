@@ -5,7 +5,10 @@ import { COURSES, COURSE_KEYS, getCourse, isPublicCourseModule } from "./course-
 test("every course has five modules with content and homework", () => {
   for (const key of COURSE_KEYS) {
     const course = COURSES[key];
-    assert.deepEqual(course.modules.map((m) => m.number), [1, 2, 3, 4, 5]);
+    assert.deepEqual(
+      course.modules.map((m) => m.number),
+      [1, 2, 3, 4, 5],
+    );
     for (const m of course.modules) {
       const content = course.getContent(m.number);
       assert.ok(content, `${key} module ${m.number} has content`);
@@ -20,22 +23,29 @@ test("every course has five modules with content and homework", () => {
 test("rubrics add up to 20 and the pass score is reachable", () => {
   for (const key of COURSE_KEYS) {
     const course = COURSES[key];
-    assert.equal(course.scoring.reduce((sum, c) => sum + c.points, 0), 20);
+    assert.equal(
+      course.scoring.reduce((sum, c) => sum + c.points, 0),
+      20,
+    );
     assert.ok(course.passScore > 0 && course.passScore <= 20);
   }
 });
 
-test("only modules 1 and 2 are public in both courses", () => {
+test("only modules 1 and 2 are public in all courses", () => {
   for (const key of COURSE_KEYS) {
     const course = COURSES[key];
-    assert.deepEqual([1, 2, 3, 4, 5].filter((n) => isPublicCourseModule(course, n)), [1, 2]);
+    assert.deepEqual(
+      [1, 2, 3, 4, 5].filter((n) => isPublicCourseModule(course, n)),
+      [1, 2],
+    );
   }
 });
 
 test("unknown course keys fall back to engineers", () => {
   assert.equal(getCourse("FIRST_FLIGHT").key, "FIRST_FLIGHT");
   assert.equal(getCourse(undefined).key, "ENGINEERS");
-  assert.equal(getCourse("DESIGNERS").key, "ENGINEERS");
+  assert.equal(getCourse("DESIGNERS").key, "DESIGNERS");
+  assert.equal(getCourse("UNLISTED").key, "ENGINEERS");
 });
 
 test("first flight lessons: every concept step has theory, a scheme and a checkpoint", () => {

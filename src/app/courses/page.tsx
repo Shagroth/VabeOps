@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 import { CourseCard } from "@/components/cards/CourseCard";
@@ -12,17 +13,20 @@ export default function CoursesPage() {
       <main id="main-content" className="flex-1">
         <section className="bg-ink py-16 text-ink-foreground">
           <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-system">
-              Free lessons
-            </span>
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-system">Free lessons</span>
             <h1 className="mt-3 max-w-[32ch] text-[2.375rem] font-semibold tracking-tight sm:text-[3rem]">
               Бесплатные мини-курсы
             </h1>
             <p className="mt-4 max-w-[62ch] text-ink-muted">
-              Короткие курсы по одному вопросу: три урока со схемой или чек-листом и одно задание на
-              своём проекте. Основные курсы они не заменяют — здесь нет лаборатории, домашних работ и
-              разбора от автора. Зато каждый можно пройти за полчаса.
+              На каждый вопрос отведено три коротких урока со схемой или чек-листом и одно задание для твоего проекта.
+              Закладывай около получаса.
             </p>
+            <Link
+              href="/learn"
+              className="kg-link mt-5 inline-flex min-h-11 items-center font-semibold text-sky-on-ink"
+            >
+              Полные курсы с практикой и сертификатом →
+            </Link>
           </div>
         </section>
 

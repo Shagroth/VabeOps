@@ -6,39 +6,15 @@ import { getCourse } from "@/content/course-catalog";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { clamp } from "@/lib/validation";
-import { MAX_SUBMISSION_CONTENT_LEN } from "@/lib/submission-limits";
+import { textFields, withinLimits, type DecisionBreakdown } from "@/lib/assignment-draft";
 import { log, getOrCreateCorrelationId } from "@/lib/logger";
 import { isEmailProviderConfigured, notifyAdminEmail, resendCredentials, siteUrl } from "@/lib/env";
 import { sendNotifyEmail } from "@/lib/notify-email";
 import { buildSubmissionNotifyEmail } from "@/lib/notify-templates";
 
-export type DecisionBreakdown = {
-  content: string;
-  task: string;
-  approach: string;
-  rejectedAlternative: string;
-  verification: string;
-  riskOrLimit: string;
-  revisitCondition: string;
-  conditionsResponse: string;
-};
+export type { DecisionBreakdown };
 
-const MAX_CONTENT_LEN = MAX_SUBMISSION_CONTENT_LEN;
-const MAX_FIELD_LEN = 2000;
 const MAX_ANSWER_LEN = 2000;
-
-function sanitizeBreakdown(breakdown: DecisionBreakdown): DecisionBreakdown {
-  return {
-    content: clamp(breakdown.content, MAX_CONTENT_LEN),
-    task: clamp(breakdown.task, MAX_FIELD_LEN),
-    approach: clamp(breakdown.approach, MAX_FIELD_LEN),
-    rejectedAlternative: clamp(breakdown.rejectedAlternative, MAX_FIELD_LEN),
-    verification: clamp(breakdown.verification, MAX_FIELD_LEN),
-    riskOrLimit: clamp(breakdown.riskOrLimit, MAX_FIELD_LEN),
-    revisitCondition: clamp(breakdown.revisitCondition, MAX_FIELD_LEN),
-    conditionsResponse: clamp(breakdown.conditionsResponse, MAX_FIELD_LEN),
-  };
-}
 
 /**
  * Loads the module + the caller's enrollment in its cohort together, so every
@@ -46,7 +22,10 @@ function sanitizeBreakdown(breakdown: DecisionBreakdown): DecisionBreakdown {
  * with one query instead of trusting the moduleId a client happened to send.
  */
 async function requireOpenModuleMembership(moduleId: string, userId: string) {
-  const mod = await prisma.module.findUnique({ where: { id: moduleId }, include:{cohort:{select:{course:true}}} });
+  const mod = await prisma.module.findUnique({
+    where: { id: moduleId },
+    include: { cohort: { select: { course: true } } },
+  });
   if (!mod) throw new Error("Module not found");
 
   const enrollment = await prisma.enrollment.findUnique({
@@ -62,31 +41,49 @@ export async function submitAssignment(
   moduleId: string,
   breakdown: DecisionBreakdown,
   publishToCohort: boolean,
-  allowAgent = false
+  allowAgent = false,
 ) {
   const session = await auth();
   if (!session?.user) throw new Error("Not authenticated");
 
-  const { mod } = await requireOpenModuleMembership(moduleId, session.user.id);
+  const { mod, enrollment } = await requireOpenModuleMembership(moduleId, session.user.id);
 
-  const clean = sanitizeBreakdown(breakdown);
+  if (!withinLimits(breakdown)) throw new Error("Invalid assignment fields");
+  const clean = textFields(breakdown);
 
   if (typeof publishToCohort !== "boolean") throw new Error("Invalid visibility");
   if (!clean.content.trim()) throw new Error("Empty assignment");
-  const agentReviewAllowed=allowAgent===true;
-  const submission = await prisma.submission.upsert({
-    where: { moduleId_userId: { moduleId, userId: session.user.id } },
-    update: { status: "SUBMITTED", publishedToCohort: publishToCohort, agentReviewAllowed, versions:{create:clean} },
-    create: {
-      moduleId,
-      userId: session.user.id,
-      status: "SUBMITTED",
-      publishedToCohort: publishToCohort,agentReviewAllowed,versions:{create:clean},
-    },
+  const agentReviewAllowed = allowAgent === true;
+  const submission = await prisma.$transaction(async (tx) => {
+    // Keep the membership valid until the version and its consent commit.
+    // A concurrent removal will wait and revoke access to that work too.
+    const member = await tx.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM "Enrollment" WHERE id=${enrollment.id} AND "userId"=${session.user.id} AND "cohortId"=${mod.cohortId} FOR KEY SHARE`;
+    if (!member.length) throw new Error("Enrollment changed");
+    return tx.submission.upsert({
+      where: { moduleId_userId: { moduleId, userId: session.user.id } },
+      update: {
+        status: "SUBMITTED",
+        publishedToCohort: publishToCohort,
+        agentReviewAllowed,
+        versions: { create: clean },
+      },
+      create: {
+        moduleId,
+        userId: session.user.id,
+        status: "SUBMITTED",
+        publishedToCohort: publishToCohort,
+        agentReviewAllowed,
+        versions: { create: clean },
+      },
+    });
   });
 
   revalidatePath("/");
   revalidatePath("/admin/review");
+  revalidatePath("/admin");
+  revalidatePath("/admin/students");
 
   revalidatePath(`/modules/${moduleId}`);
   revalidatePath("/stream");
@@ -105,7 +102,8 @@ export async function submitAssignment(
   const adminEmail = notifyAdminEmail();
   if (adminEmail && isEmailProviderConfigured()) {
     const { subject, text } = buildSubmissionNotifyEmail({
-      participantEmail: session.user.email ?? "unknown",
+      participantEmail: session.user.email ?? "участник",
+      submissionId: submission.id,
       weekNumber: mod.weekNumber,
       weekTitle: mod.title,
       moduleId,
@@ -114,7 +112,7 @@ export async function submitAssignment(
     await sendNotifyEmail(
       { to: adminEmail, subject, text, ...resendCredentials() },
       correlationId,
-      "submission_notify_sent"
+      "submission_notify_sent",
     );
   }
 }
@@ -132,7 +130,7 @@ export async function submitFeedback(formId: string, answers: Record<string, str
   }
 
   const cleanAnswers = Object.fromEntries(
-    Object.entries(answers).map(([key, value]) => [key, clamp(String(value ?? ""), MAX_ANSWER_LEN)])
+    Object.entries(answers).map(([key, value]) => [key, clamp(String(value ?? ""), MAX_ANSWER_LEN)]),
   );
 
   await prisma.feedbackResponse.upsert({
@@ -142,13 +140,17 @@ export async function submitFeedback(formId: string, answers: Record<string, str
   });
 }
 
-export async function saveStep(moduleId:string,step:number) {
-  const session=await auth();
-  if (!session?.user?.id || !Number.isInteger(step) || step<0) return;
-  const {mod,enrollment}=await requireOpenModuleMembership(moduleId,session.user.id);
-  const content=getCourse(mod.cohort.course).getContent(mod.courseModuleNumber);
-  if(!content || step>=content.prototype.steps.length) return;
-  const key={moduleId,enrollmentId:enrollment.id};
-  await prisma.lessonProgress.upsert({where:{enrollmentId_moduleId:key},create:{...key,step},update:{step}});
+export async function saveStep(moduleId: string, step: number) {
+  const session = await auth();
+  if (!session?.user?.id || !Number.isInteger(step) || step < 0) return;
+  const { mod, enrollment } = await requireOpenModuleMembership(moduleId, session.user.id);
+  const content = getCourse(mod.cohort.course).getContent(mod.courseModuleNumber);
+  if (!content || step >= content.prototype.steps.length) return;
+  const key = { moduleId, enrollmentId: enrollment.id };
+  await prisma.lessonProgress.upsert({
+    where: { enrollmentId_moduleId: key },
+    create: { ...key, step },
+    update: { step },
+  });
   revalidatePath("/");
 }
