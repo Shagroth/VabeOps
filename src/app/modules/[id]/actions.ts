@@ -153,4 +153,5 @@ export async function saveStep(moduleId: string, step: number) {
     update: { step },
   });
   revalidatePath("/");
+  return true;
 }

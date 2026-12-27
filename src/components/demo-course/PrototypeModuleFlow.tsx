@@ -10,6 +10,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { PrototypeModule, PrototypeStep } from "@/content/demo-course-program";
 import { ENGINEER_ROLE_LABEL } from "@/content/engineer-roles";
 import { sendArtifactToSubmission, type WorkspaceFlowLinks } from "@/lib/artifact-bridge";
+import { orderLessonChoices } from "@/lib/lesson-choices";
+import { resumeLesson } from "@/lib/lesson-progress";
 import { useFunnel, type FunnelTarget } from "./useFunnel";
 import { LessonDiagramFigure } from "./LessonDiagram";
 import {
@@ -57,27 +59,17 @@ function initialState(module: PrototypeModule): FlowState {
   };
 }
 
-function loadState(module: PrototypeModule, key: string): FlowState {
-  const empty = initialState(module);
+function loadState(module: PrototypeModule, key: string, initialStep?: number): FlowState {
+  const empty = { ...initialState(module), ...resumeLesson(module.steps.length, initialStep) };
   if (typeof window === "undefined") return empty;
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return empty;
-    const saved = JSON.parse(raw) as Partial<FlowState>;
+    const saved = JSON.parse(raw) as Partial<FlowState> & { pendingStep?: number };
     const records = (value: unknown): Record<string, string> =>
       !value || typeof value !== "object"
         ? {}
         : Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === "string"));
-    const safeStep =
-      Number.isInteger(saved.step) && (saved.step ?? 0) >= 0 && (saved.step ?? 0) < module.steps.length
-        ? saved.step!
-        : 0;
-    const safeMax =
-      Number.isInteger(saved.maxStepReached) &&
-      (saved.maxStepReached ?? 0) >= safeStep &&
-      (saved.maxStepReached ?? 0) < module.steps.length
-        ? saved.maxStepReached!
-        : safeStep;
     return {
       ...empty,
       finished: saved.finished === true,
@@ -86,8 +78,7 @@ function loadState(module: PrototypeModule, key: string): FlowState {
       remembered: Array.isArray(saved.remembered)
         ? saved.remembered.filter((k) => Number.isInteger(k) && k >= 0 && k < 4)
         : [],
-      step: safeStep,
-      maxStepReached: safeMax,
+      ...resumeLesson(module.steps.length, initialStep, saved),
       answers: { ...empty.answers, ...records(saved.answers) },
       fields: { ...empty.fields, ...records(saved.fields) },
     };
@@ -130,41 +121,62 @@ export function PrototypeModuleFlow({
   const [state, setState] = useState(() => initialState(module));
   const [memoryOnly, setMemoryOnly] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [sync, setSync] = useState<number | "saving" | "retry" | undefined>(initialStep);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const heading = useRef<HTMLHeadingElement>(null);
   const focusReady = useRef(false);
+  const restoredKey = useRef<string | null>(null);
   const lastStep = module.steps.length - 1;
   const labIndex = module.steps.findIndex((step) => step.id === "lab");
   const artifactIndex = module.steps.findIndex((step) => step.id === "artifact");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(() => {
-      const saved = loadState(module, storageKey);
-      if (initialStep !== undefined && initialStep >= 0 && initialStep < module.steps.length)
-        return { ...saved, step: initialStep, maxStepReached: Math.max(saved.maxStepReached, initialStep) };
-      return saved;
-    });
+    // A save can return a new RSC payload with an older cursor. Only restore
+    // on entry to this draft. After that the learner controls navigation.
+    if (restoredKey.current === storageKey) return;
+    restoredKey.current = storageKey;
+    setState(() => loadState(module, storageKey, initialStep));
     setHydrated(true);
   }, [module, storageKey, initialStep]);
 
+  const pendingStep = Boolean(moduleId) && sync !== state.step;
+
   useEffect(() => {
-    if (!hydrated || !moduleId) return;
-    const timer = setTimeout(() => {
-      void saveStep(moduleId, state.step).catch(() => {});
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [hydrated, moduleId, state.step]);
+    if (!hydrated || !moduleId || !pendingStep) return;
+    const step = state.step;
+    let active = true;
+    let running = false;
+    const persist = async () => {
+      if (running || !active) return;
+      running = true;
+      // Returning to an earlier step must also be saved if a different
+      // request has already left the browser.
+      setSync("saving");
+      const saved = await saveStep(moduleId, step).catch(() => false);
+      if (active) setSync(saved ? step : "retry");
+      running = false;
+    };
+    const timer = window.setTimeout(persist, 350);
+    window.addEventListener("online", persist);
+    window.addEventListener("focus", persist);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      window.removeEventListener("online", persist);
+      window.removeEventListener("focus", persist);
+    };
+  }, [hydrated, moduleId, pendingStep, state.step]);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(state));
+      const draft = pendingStep ? { ...state, pendingStep: state.step } : state;
+      window.localStorage.setItem(storageKey, JSON.stringify(draft));
     } catch {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setMemoryOnly(true);
     }
-  }, [hydrated, storageKey, state]);
+  }, [hydrated, storageKey, state, pendingStep]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -193,6 +205,16 @@ export function PrototypeModuleFlow({
     [module, state.fields, state.reflection, state.observation],
   );
   const current = module.steps[state.step];
+  const stepTime = current.includesHomework
+    ? `≈ ${current.minutes} мин на условия · ${module.practiceMinutes.join("–")} мин на практику`
+    : `≈ ${current.minutes} мин`;
+  const saveNote = !progress
+    ? "записи в этом браузере"
+    : sync === "retry"
+      ? "шаг и записи пока в браузере. Повторим сохранение шага при подключении"
+      : pendingStep
+        ? "сохраняем шаг, записи в браузере"
+        : "шаг в кабинете, записи в браузере";
   const answer = state.answers[current.id];
   const canAdvance =
     state.step === labIndex
@@ -278,7 +300,7 @@ export function PrototypeModuleFlow({
       topNote={
         memoryOnly
           ? "Браузер не сохраняет черновик. Скачай результат перед выходом."
-          : `≈ ${current.minutes} мин · ${progress ? "шаг в кабинете, записи в браузере" : "записи в этом браузере"}`
+          : `${stepTime} · ${saveNote}`
       }
       cards={
         deck && (
@@ -337,6 +359,8 @@ export function PrototypeModuleFlow({
       ) : (
         <ConceptLesson
           step={current}
+          choiceKey={storageKey}
+          stepIndex={state.step}
           experimentPanel={state.step === 0 ? experimentPanel : undefined}
           headingRef={heading}
           answer={answer}
@@ -353,6 +377,8 @@ type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 
 function ConceptLesson({
   step,
+  choiceKey,
+  stepIndex,
   headingRef,
   answer,
   onAnswer,
@@ -360,6 +386,8 @@ function ConceptLesson({
 }: {
   experimentPanel?: React.ReactNode;
   step: PrototypeStep;
+  choiceKey: string;
+  stepIndex: number;
   headingRef: HeadingRef;
   answer?: string;
   onAnswer: (value: string) => void;
@@ -451,7 +479,7 @@ function ConceptLesson({
 
       {step.checkpoint && (
         <Question label="Точка решения" title={step.checkpoint.prompt} description={step.checkpoint.context}>
-          {step.checkpoint.options.map((option) => (
+          {orderLessonChoices(step.checkpoint, choiceKey, stepIndex).map((option) => (
             <ChoiceButton key={option.id} selected={answer === option.id} onClick={() => onAnswer(option.id)}>
               {option.label}
             </ChoiceButton>

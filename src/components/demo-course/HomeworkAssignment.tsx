@@ -5,8 +5,8 @@ import {
   HOMEWORK_PASS_SCORE,
   HOMEWORK_SCORING,
   type HomeworkAssignment,
-  formatHomeworkTime,
 } from "@/content/demo-course-homework";
+import { formatMinutes } from "@/content/demo-course-program";
 import type { ScoringCriterion } from "@/content/course-catalog";
 import { ENGINEER_ROLE_LABEL } from "@/content/engineer-roles";
 import { Reveal } from "@/components/motion/Reveal";
@@ -102,7 +102,7 @@ export function HomeworkAssignmentSection({
 
           <div className="rounded-[28px] bg-ink p-7 text-ink-foreground sm:p-8">
             <dl className="grid gap-5 @min-[455px]/homework:grid-cols-2">
-              <Metric label="Оценка времени" value={formatHomeworkTime(assignment.estimatedMinutes)} />
+              <Metric label="Оценка времени" value={formatMinutes(assignment.estimatedMinutes)} />
               {decisionReview ? (
                 <Metric label="Ревью" value="Принято / На доработку" />
               ) : (
