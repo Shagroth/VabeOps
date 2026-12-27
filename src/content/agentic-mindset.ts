@@ -25,7 +25,7 @@ export const AGENTIC_MINDSET: PrototypeModule = {
   artifactName: "Agent Decision Record",
   artifactFile: AGENT_DECISION_FILE,
   labTitle: "Запиши решение по своей рабочей задаче",
-  labLead: "Возьми одну реальную задачу. Разбери её до запуска: какой режим достаточен, чем проверишь результат и в какой момент вернёшь решение человеку.",
+  labLead: "Выбери одну задачу и запиши решение до запуска. Эта запись станет домашней работой. Время на заполнение, проверку и сдачу уже учтено в практике модуля.",
   flowNote: "Четыре урока и одно решение по твоей рабочей задаче.",
   artifactLead: "Проверь причины выбора, два сценария ошибки и условие пересмотра. Скачай Markdown или перенеси его в сдачу. Дальше — как дать модели достаточно контекста для выбранного режима.",
   reflectionPrompt: "Что сделаешь дальше и при каком условии пересмотришь выбранный режим?",
@@ -203,7 +203,7 @@ export const AGENTIC_MINDSET: PrototypeModule = {
         correctId: "flow", success: "Фиксированный сбор контролирует полноту, модель получает ограниченную роль.", retry: "Сбор и проверка повторяются каждый день. Неоднозначна только группировка.",
       },
     },
-    { id: "lab", index: "05", label: "Практика", short: AGENT_DECISION_FILE, kicker: "Рабочая практика", title: "Выбери режим и запиши решение", lead: "", minutes: 1, notes: [] },
+    { id: "lab", index: "05", label: "Практика", short: AGENT_DECISION_FILE, kicker: "Рабочая практика", title: "Выбери режим и запиши решение", lead: "", minutes: 3, includesHomework: true, notes: [] },
     { id: "artifact", index: "06", label: "Артефакт", short: "Выгрузка и сдача", kicker: "Markdown", title: "Сохрани запись", lead: "", minutes: 2, notes: [] },
   ],
 };

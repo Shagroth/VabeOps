@@ -50,6 +50,8 @@ export type PrototypeStep = {
   title: string;
   lead: string;
   minutes: number;
+  /** Only the briefing is guided when this lab produces the assignment itself. */
+  includesHomework?: boolean;
   /** Plain-language theory paragraphs shown before the notes. */
   theory?: string[];
   diagram?: LessonDiagram;
